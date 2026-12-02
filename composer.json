@@ -53,7 +53,10 @@
         "rector --dry-run --ansi"
     ],
     "pest": "pest --profile",
-    "test:unit": "pest --parallel --coverage --exactly=100.0",
+    "test:unit": [
+        "Composer\\Config::disableProcessTimeout",
+        "@php -d xdebug.mode=coverage vendor/bin/pest --coverage --exactly=100.0"
+    ],
     "test:types": "phpstan --ansi",
      "test": [
         "@test:type-coverage",
