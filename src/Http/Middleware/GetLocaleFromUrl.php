@@ -6,6 +6,7 @@ namespace Foodineers\Locale\Http\Middleware;
 
 use Closure;
 use Foodineers\Locale\LocaleCookie;
+use Foodineers\Locale\LocaleException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -16,9 +17,7 @@ final class GetLocaleFromUrl
     {
         $segment = mb_strtolower($request->segment(1) ?? '');
 
-        if (! preg_match('/^([a-z]{2})(?:-([a-z]{2}))?$/', $segment, $m)) {
-            return $next($request);
-        }
+        throw_unless(preg_match('/^([a-z]{2})(?:-([a-z]{2}))?$/', $segment, $m), LocaleException::class, 'URL must start with /xx or /xx-yy, got "/' . $segment . '".');
 
         $lang = $m[1];
         $country = $m[2] ?? '';
@@ -27,11 +26,7 @@ final class GetLocaleFromUrl
         $countries = config('locale.countries', []);
         $fixedCountry = count($countries) === 1;
 
-        if ($fixedCountry && $country !== '') {
-            $qs = $request->server->getString('QUERY_STRING');
-
-            return redirect('/' . $lang . mb_substr($request->path(), mb_strlen($segment)) . ($qs === '' ? '' : '?' . $qs), 301);
-        }
+        throw_if($fixedCountry && $country !== '', LocaleException::class, 'One country is configured; use /' . $lang . ' instead of /' . $segment . '.');
 
         $storedLang = LocaleCookie::value($request, 'lang');
         $storedCountry = LocaleCookie::value($request, 'country');
