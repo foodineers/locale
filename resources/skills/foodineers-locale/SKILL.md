@@ -4,7 +4,7 @@ description: >-
   Wires foodineers/locale for /{lang} and /{lang}-{country} URLs: config
   locale.countries and locale.languages, the locale middleware, and
   LocaleRedirector. Use when adding or changing country or language prefixes,
-  lang or country cookies, SetLocale, SetLocaleFromUrl, SetLocaleFromRequest, LocaleRedirector, CF-IPCountry,
+  lang or country cookies, SetLocale, GetLocaleFromUrl, SetLocaleFromRequest, LocaleRedirector, CF-IPCountry,
   Accept-Language, or config/locale.php in an app that requires foodineers/locale.
 ---
 
@@ -45,13 +45,13 @@ Prefixed routes run three middlewares, in order. Do not put them on the redirect
 
 | Middleware | Alias |
 | --- | --- |
-| `SetLocaleFromUrl` | `locale.url` |
+| `GetLocaleFromUrl` | `locale.url` |
 | `SetLocaleFromRequest` | `locale.request` |
 | `SetLocale` | `locale` |
 
-`SetLocaleFromUrl` reads `{lang}` or `{lang}-{country}`. A country in the prefix must be configured, or the response is 404. A prefix with no country is allowed. An allowed prefix language overwrites the `lang` cookie. A prefix country overwrites the `country` cookie. A prefix language that is not allowed does not change the `lang` cookie.
+`GetLocaleFromUrl` reads `{lang}` or `{lang}-{country}` and does not check the configured lists. Any other first segment is ignored. It updates the request cookies from the prefix. On a successful response it writes each cookie that changed. A `{lang}-{country}` prefix writes both cookies when either was missing. A prefix with no country updates `lang` and clears a stored `country`, so a language-only URL does not keep the previous country. A failed response writes nothing.
 
-`SetLocaleFromRequest` uses the same choice as `LocaleRedirector`. It writes a cookie only when that choice differs from the cookie already on the request, and it writes `country` only when more than one country is configured and one was chosen. That is what fills a missing cookie from `CF-IPCountry` or `Accept-Language`.
+`SetLocaleFromRequest` uses the same choice as `LocaleRedirector`. It writes a cookie only when that choice differs from the cookie already on the request, and it does not replace a cookie that already matches the URL prefix. It writes `country` only when more than one country is configured and one was chosen. That is what fills a missing cookie from `CF-IPCountry` or `Accept-Language`.
 
 `SetLocale` reads the `lang` cookie and calls `app()->setLocale()`. The language only, never `lang-country`. An allowed cookie wins. Otherwise the first configured language, or the app locale with the region stripped.
 

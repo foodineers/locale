@@ -2,12 +2,8 @@
 composer.lock
 /vendor
 
-# Frontend Assets
-/node_modules
-
-# Logs
-npm-debug.log
-yarn-error.log
+#Agents
+/.agents
 
 # Caches
 /.build
@@ -21,6 +17,7 @@ _ide_helper_models.php
 /.idea
 /.fleet
 /.vscode
+/.cursor
 
 # Misc
 phpunit.xml
