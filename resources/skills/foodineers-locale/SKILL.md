@@ -53,7 +53,7 @@ Prefixed routes run three middlewares, in order. Do not put them on the redirect
 
 `SetLocaleFromRequest` uses the same choice as `LocaleRedirector`. It writes a cookie only when that choice differs from the cookie already on the request, and it does not replace a cookie that already matches the URL prefix. It writes `country` only when more than one country is configured and one was chosen. That is what fills a missing cookie from `CF-IPCountry` or `Accept-Language`.
 
-`SetLocale` reads the `lang` cookie and calls `app()->setLocale()`. The language only, never `lang-country`. An allowed cookie wins. Otherwise the first configured language, or the app locale with the region stripped.
+`SetLocale` reads the `lang` and `country` cookies and calls `app()->setLocale()`. It does not read config or the URL. Other middleware writes the cookies. A two-letter `country` cookie is appended as `_{COUNTRY}` (`de` and `ch` become `de_CH`). No country cookie means the language only. A missing `lang` cookie leaves the app locale unchanged.
 
 `LocaleRedirector` picks the target. It does not set the app locale.
 

@@ -14,7 +14,7 @@ final class GetLocaleFromUrl
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
-        $segment = mb_strtolower(explode('/', $request->path())[0]);
+        $segment = mb_strtolower($request->segment(1) ?? '');
 
         if (! preg_match('/^([a-z]{2})(?:-([a-z]{2}))?$/', $segment, $m)) {
             return $next($request);
@@ -25,22 +25,19 @@ final class GetLocaleFromUrl
 
         $storedLang = LocaleCookie::value($request, 'lang');
         $storedCountry = LocaleCookie::value($request, 'country');
-        $fillPair = $country !== '' && ($storedLang === '' || $storedCountry === '');
         $dropCountry = $country === '' && $storedCountry !== '';
 
         /** @var array<string, string> $cookies */
         $cookies = [];
 
-        if ($fillPair || $storedLang !== $lang) {
+        if ($storedLang !== $lang || ($country !== '' && $storedCountry === '')) {
+            $request->cookies->set('lang', $lang);
             $cookies['lang'] = $lang;
         }
 
-        if ($country !== '' && ($fillPair || $storedCountry !== $country)) {
+        if ($country !== '' && ($storedLang === '' || $storedCountry !== $country)) {
+            $request->cookies->set('country', $country);
             $cookies['country'] = $country;
-        }
-
-        foreach ($cookies as $name => $value) {
-            $request->cookies->set($name, $value);
         }
 
         if ($dropCountry) {

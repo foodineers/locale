@@ -33,7 +33,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         'en',
         '/fr-ch/page',
         200,
-        'fr',
+        'fr_CH',
         [],
         ['lang' => 'fr', 'country' => 'ch'],
     ],
@@ -42,7 +42,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         'en',
         '/fr-ch/page',
         200,
-        'fr',
+        'fr_CH',
         [],
         ['lang' => 'fr', 'country' => 'ch'],
     ],
@@ -51,16 +51,16 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         'it',
         '/fr-ch/page',
         200,
-        'en',
+        'fr_CH',
         [],
         ['lang' => 'fr', 'country' => 'ch'],
     ],
-    'no languages uses app locale' => [
+    'lang cookie wins when no languages are configured' => [
         ['locale.countries' => ['ch'], 'locale.languages' => []],
         'de_CH',
         '/fr-ch/page',
         200,
-        'de',
+        'fr_CH',
         [],
         ['lang' => 'fr', 'country' => 'ch'],
     ],
@@ -69,7 +69,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         'en',
         '/fr-ch/page',
         200,
-        'fr',
+        'fr_CH',
         ['lang' => 'it', 'country' => 'it'],
         ['lang' => 'fr', 'country' => 'ch'],
     ],
@@ -78,7 +78,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         'en',
         '/fr-ch/page',
         200,
-        'fr',
+        'fr_CH',
         ['lang' => 'de', 'country' => 'it'],
         ['lang' => 'fr', 'country' => 'ch'],
     ],
@@ -105,7 +105,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         'en',
         '/FR-CH/page',
         200,
-        'fr',
+        'fr_CH',
         [],
         ['lang' => 'fr', 'country' => 'ch'],
     ],
@@ -114,9 +114,27 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         'en',
         '/fr-ch/page',
         200,
-        'en',
+        'fr_CH',
         ['lang' => 'it'],
         ['lang' => 'fr', 'country' => 'ch'],
+    ],
+    'lang-only url ignores the single configured country' => [
+        ['locale.countries' => ['ch'], 'locale.languages' => ['de', 'it']],
+        'en',
+        '/de/page',
+        200,
+        'de',
+        [],
+        ['lang' => 'de'],
+    ],
+    'other lang-only url stays language only' => [
+        ['locale.countries' => ['ch'], 'locale.languages' => ['de', 'it']],
+        'en',
+        '/it/page',
+        200,
+        'it',
+        [],
+        ['lang' => 'it'],
     ],
 ]);
 
@@ -162,13 +180,22 @@ it('applies the lang cookie and ignores the url', function () {
         ->assertCookieMissing('country');
 });
 
+it('leaves the locale when the lang cookie is missing', function () {
+    Route::middleware('locale')->get('/bare', fn () => app()->getLocale());
+
+    config(['locale.countries' => ['it'], 'locale.languages' => ['fr']]);
+    app()->setLocale('de_CH');
+
+    $this->get('/bare')->assertOk()->assertContent('de_CH');
+});
+
 it('stores the url lang when accept-language differs', function () {
     config(['locale.countries' => ['ch'], 'locale.languages' => ['en', 'it']]);
 
     $this->withHeaders(['Accept-Language' => 'it'])
         ->get('/fr-ch/page')
         ->assertOk()
-        ->assertContent('en')
+        ->assertContent('fr_CH')
         ->assertPlainCookie('lang', 'fr')
         ->assertPlainCookie('country', 'ch');
 });
@@ -179,7 +206,7 @@ it('stores both cookies when only one is present', function (array $cookies) {
     $this->withUnencryptedCookies($cookies)
         ->get('/fr-de/page')
         ->assertOk()
-        ->assertContent('en')
+        ->assertContent('fr_DE')
         ->assertPlainCookie('lang', 'fr')
         ->assertPlainCookie('country', 'de');
 })->with([
@@ -195,7 +222,7 @@ it('does not rewrite cookies that already match the url', function () {
         ->withHeaders(['Accept-Language' => 'en', 'CF-IPCountry' => 'IT'])
         ->get('/fr-de/page')
         ->assertOk()
-        ->assertContent('en')
+        ->assertContent('fr_DE')
         ->assertCookieMissing('lang')
         ->assertCookieMissing('country');
 });
@@ -247,7 +274,7 @@ it('does not drift the country from french france to english', function () {
 
     $this->get('/fr-fr/where')
         ->assertOk()
-        ->assertContent('fr-fr')
+        ->assertContent('fr_FR-fr')
         ->assertPlainCookie('lang', 'fr')
         ->assertPlainCookie('country', 'fr');
 
@@ -265,7 +292,7 @@ it('fills a missing country from the request', function () {
     $this->withHeaders(['CF-IPCountry' => 'IT'])
         ->get('/fr/page')
         ->assertOk()
-        ->assertContent('fr')
+        ->assertContent('fr_IT')
         ->assertPlainCookie('lang', 'fr')
         ->assertPlainCookie('country', 'it');
 });

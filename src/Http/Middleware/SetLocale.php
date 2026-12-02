@@ -14,16 +14,12 @@ final class SetLocale
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response
     {
-        /** @var list<string> $languages */
-        $languages = config('locale.languages', []);
-
         $lang = LocaleCookie::value($request, 'lang');
+        $country = LocaleCookie::value($request, 'country');
 
-        if (! in_array($lang, $languages, true)) {
-            $lang = $languages[0] ?? explode('_', app()->getLocale())[0];
+        if ($lang !== '') {
+            app()->setLocale(strlen($country) === 2 ? $lang.'_'.strtoupper($country) : $lang);
         }
-
-        app()->setLocale($lang);
 
         return $next($request);
     }

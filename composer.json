@@ -30,8 +30,7 @@
             "src/helpers.php"
         ],
         "psr-4": {
-            "Foodineers\\Locale\\": "src/",
-            "Foodineers\\Locale\\Database\\Factories\\": "database/factories/"
+            "Foodineers\\Locale\\": "src/"
         }
     },
     "autoload-dev": {

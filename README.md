@@ -37,7 +37,7 @@ Route::get('/{path?}', LocaleRedirector::class)
     ->where('path', '^(?![a-z]{2}(-[a-z]{2})?(/|$)).*');
 ```
 
-`locale` is `SetLocale`. `app()->setLocale()` receives the language only. `country()` returns the `country` cookie as two lowercase letters, or null.
+`locale` is `SetLocale`. It sets `de` or `de_CH` from the `lang` and `country` cookies. `country()` returns the `country` cookie as two lowercase letters, or null.
 
 ## Agent skill
 
