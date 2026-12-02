@@ -18,7 +18,7 @@ final class SetLocale
         $country = LocaleCookie::value($request, 'country');
 
         if ($lang !== '') {
-            app()->setLocale(strlen($country) === 2 ? $lang.'_'.strtoupper($country) : $lang);
+            app()->setLocale(mb_strlen($country) === 2 ? $lang . '_' . mb_strtoupper($country) : $lang);
         }
 
         return $next($request);

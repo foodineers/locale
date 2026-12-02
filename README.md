@@ -15,7 +15,7 @@ php artisan vendor:publish --tag=locale-config
 
 ```php
 return [
-    'countries' => ['it'], // ISO 3166-1 alpha-2. One entry is the default country.
+    'countries' => ['it'], // ISO 3166-1 alpha-2. One entry is the default country: left out of the URL (`/en`, locale `en_IT`), `/en-it` 301s to `/en`, and the `country` cookie is always `it`.
     'languages' => ['en', 'it'],
 ];
 ```

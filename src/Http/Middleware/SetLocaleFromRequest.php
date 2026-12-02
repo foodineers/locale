@@ -29,12 +29,10 @@ final class SetLocaleFromRequest
             $cookies['lang'] = $lang;
         }
 
-        /** @var list<string> $countries */
-        $countries = config('locale.countries', []);
         $country = LocaleResolver::country($request);
         $urlCountry = $parts[1] ?? '';
 
-        if (count($countries) > 1 && is_string($country) && $storedCountry !== $country && (mb_strlen($urlCountry) !== 2 || $storedCountry !== $urlCountry)) {
+        if (is_string($country) && $storedCountry !== $country && (mb_strlen($urlCountry) !== 2 || $storedCountry !== $urlCountry)) {
             $request->cookies->set('country', $country);
             $cookies['country'] = $country;
         }

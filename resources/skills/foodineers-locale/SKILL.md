@@ -49,21 +49,21 @@ Prefixed routes run three middlewares, in order. Do not put them on the redirect
 | `SetLocaleFromRequest` | `locale.request` |
 | `SetLocale` | `locale` |
 
-`GetLocaleFromUrl` reads `{lang}` or `{lang}-{country}` and does not check the configured lists. Any other first segment is ignored. It updates the request cookies from the prefix. On a successful response it writes each cookie that changed. A `{lang}-{country}` prefix writes both cookies when either was missing. A prefix with no country updates `lang` and clears a stored `country`, so a language-only URL does not keep the previous country. A failed response writes nothing.
+`GetLocaleFromUrl` reads `{lang}` or `{lang}-{country}` and does not check the configured lists. Any other first segment is ignored. With exactly one configured country, a `{lang}-{country}` prefix gets a 301 to `/{lang}` with the rest of the path and the query string, and no cookies are written. Otherwise it updates the request cookies from the prefix. On a successful response it writes each cookie that changed. A `{lang}-{country}` prefix writes both cookies when either was missing. A prefix with no country updates `lang` and, unless one country is configured, clears a stored `country`, so a language-only URL does not keep the previous country. A failed response writes nothing.
 
-`SetLocaleFromRequest` uses the same choice as `LocaleRedirector`. It writes a cookie only when that choice differs from the cookie already on the request, and it does not replace a cookie that already matches the URL prefix. It writes `country` only when more than one country is configured and one was chosen. That is what fills a missing cookie from `CF-IPCountry` or `Accept-Language`.
+`SetLocaleFromRequest` uses the same choice as `LocaleRedirector`. It writes a cookie only when that choice differs from the cookie already on the request, and it does not replace a cookie that already matches the URL prefix. It writes `country` whenever one was chosen, so a single configured country is always stored. That is what fills a missing cookie from `CF-IPCountry` or `Accept-Language`.
 
-`SetLocale` reads the `lang` and `country` cookies and calls `app()->setLocale()`. It does not read config or the URL. Other middleware writes the cookies. A two-letter `country` cookie is appended as `_{COUNTRY}` (`de` and `ch` become `de_CH`). No country cookie means the language only. A missing `lang` cookie leaves the app locale unchanged.
+`SetLocale` reads the `lang` and `country` cookies and calls `app()->setLocale()`. It does not read config or the URL. Other middleware writes the cookies. A two-letter `country` cookie is appended as `_{COUNTRY}` (`de` and `ch` become `de_CH`, so `/de` on a `['ch']` site is `de_CH`). No country cookie means the language only. A missing `lang` cookie leaves the app locale unchanged.
 
 `LocaleRedirector` picks the target. It does not set the app locale.
 
 | | Country | Language |
 | --- | --- | --- |
-| One configured | That one. Cookie and `CF-IPCountry` are ignored. | That one. Cookie and `Accept-Language` are ignored. |
+| One configured | Omit it from the prefix (`/de`, not `/de-ch`). Cookie and `CF-IPCountry` are ignored. | That one. Cookie and `Accept-Language` are ignored. |
 | Several | Cookie `country` if allowed, else `CF-IPCountry` if allowed, else omit it from the prefix. | Cookie `lang` if allowed, else `Accept-Language` via `getPreferredLanguage()`, else the first configured language. |
 | None | Omit it. | `app()->getLocale()` with the region stripped (`de_CH` → `de`). |
 
-The redirector always queues a one-year `lang` cookie. It queues `country` only when more than one country is configured and one was chosen.
+The redirector always queues a one-year `lang` cookie. It queues `country` whenever one was chosen, including a single configured country that is left out of the prefix.
 
 Cookies `lang` and `country` last one year and copy `session.path`, `session.domain`, `session.secure`, `session.http_only`, `session.same_site`, and `session.partitioned`. Read them with `$request->cookie()`, not `$_COOKIE`.
 

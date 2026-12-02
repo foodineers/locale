@@ -38,7 +38,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         ['lang' => 'fr', 'country' => 'ch'],
     ],
     'country outside config is stored' => [
-        ['locale.countries' => ['it'], 'locale.languages' => ['fr']],
+        ['locale.countries' => ['it', 'de'], 'locale.languages' => ['fr']],
         'en',
         '/fr-ch/page',
         200,
@@ -47,7 +47,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         ['lang' => 'fr', 'country' => 'ch'],
     ],
     'url lang outside config is stored' => [
-        ['locale.countries' => ['ch'], 'locale.languages' => ['en', 'it']],
+        ['locale.countries' => ['ch', 'it'], 'locale.languages' => ['en', 'it']],
         'it',
         '/fr-ch/page',
         200,
@@ -56,7 +56,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         ['lang' => 'fr', 'country' => 'ch'],
     ],
     'lang cookie wins when no languages are configured' => [
-        ['locale.countries' => ['ch'], 'locale.languages' => []],
+        ['locale.countries' => ['ch', 'it'], 'locale.languages' => []],
         'de_CH',
         '/fr-ch/page',
         200,
@@ -74,7 +74,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         ['lang' => 'fr', 'country' => 'ch'],
     ],
     'invalid cookies take url' => [
-        ['locale.countries' => ['ch'], 'locale.languages' => ['fr']],
+        ['locale.countries' => ['ch', 'de'], 'locale.languages' => ['fr']],
         'en',
         '/fr-ch/page',
         200,
@@ -101,7 +101,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         ['lang' => 'fr'],
     ],
     'uppercase url' => [
-        ['locale.countries' => ['ch'], 'locale.languages' => ['fr']],
+        ['locale.countries' => ['ch', 'de'], 'locale.languages' => ['fr']],
         'en',
         '/FR-CH/page',
         200,
@@ -110,7 +110,7 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         ['lang' => 'fr', 'country' => 'ch'],
     ],
     'only lang stored is completed from the url' => [
-        ['locale.countries' => ['ch'], 'locale.languages' => ['en', 'it']],
+        ['locale.countries' => ['ch', 'it'], 'locale.languages' => ['en', 'it']],
         'en',
         '/fr-ch/page',
         200,
@@ -118,29 +118,60 @@ it('sets locale from allowed cookies or the url prefix', function (array $config
         ['lang' => 'it'],
         ['lang' => 'fr', 'country' => 'ch'],
     ],
-    'lang-only url ignores the single configured country' => [
+    'lang-only url uses the single configured country' => [
         ['locale.countries' => ['ch'], 'locale.languages' => ['de', 'it']],
         'en',
         '/de/page',
         200,
-        'de',
+        'de_CH',
         [],
-        ['lang' => 'de'],
+        ['lang' => 'de', 'country' => 'ch'],
     ],
-    'other lang-only url stays language only' => [
+    'other lang-only url uses the single configured country' => [
         ['locale.countries' => ['ch'], 'locale.languages' => ['de', 'it']],
         'en',
         '/it/page',
         200,
-        'it',
+        'it_CH',
         [],
-        ['lang' => 'it'],
+        ['lang' => 'it', 'country' => 'ch'],
+    ],
+    'single country replaces a stale country cookie' => [
+        ['locale.countries' => ['ch'], 'locale.languages' => ['de', 'it']],
+        'en',
+        '/de/page',
+        200,
+        'de_CH',
+        ['lang' => 'de', 'country' => 'fr'],
+        ['country' => 'ch'],
     ],
 ]);
 
+it('redirects a country prefix to the language when one country is configured', function (string $url, string $target) {
+    config(['locale.countries' => ['ch'], 'locale.languages' => ['de', 'fr']]);
+
+    $this->get($url)
+        ->assertStatus(301)
+        ->assertRedirect($target)
+        ->assertCookieMissing('lang')
+        ->assertCookieMissing('country');
+})->with([
+    ['/de-ch/page?b=2&a=1', '/de/page?b=2&a=1'],
+    ['/FR-FR/page', '/fr/page'],
+]);
+
+it('exposes the single configured country through country()', function () {
+    Route::middleware(['locale.url', 'locale.request', 'locale'])
+        ->get('/{prefix}/where', fn (): string => app()->getLocale() . '-' . (country() ?? ''));
+
+    config(['locale.countries' => ['ch'], 'locale.languages' => ['de', 'it']]);
+
+    $this->get('/it/where')->assertOk()->assertContent('it_CH-ch');
+});
+
 it('copies session cookie settings onto locale cookies', function () {
     config([
-        'locale.countries' => ['ch'],
+        'locale.countries' => ['ch', 'it'],
         'locale.languages' => ['fr'],
         'session.path' => '/app',
         'session.domain' => '.example.test',
@@ -170,7 +201,7 @@ it('copies session cookie settings onto locale cookies', function () {
 it('applies the lang cookie and ignores the url', function () {
     Route::middleware('locale')->get('/plain', fn () => app()->getLocale());
 
-    config(['locale.languages' => ['en', 'it']]);
+    config(['locale.countries' => [], 'locale.languages' => ['en', 'it']]);
 
     $this->withUnencryptedCookies(['lang' => 'it'])
         ->get('/plain')
@@ -183,14 +214,14 @@ it('applies the lang cookie and ignores the url', function () {
 it('leaves the locale when the lang cookie is missing', function () {
     Route::middleware('locale')->get('/bare', fn () => app()->getLocale());
 
-    config(['locale.countries' => ['it'], 'locale.languages' => ['fr']]);
+    config(['locale.countries' => ['it', 'de'], 'locale.languages' => ['fr']]);
     app()->setLocale('de_CH');
 
     $this->get('/bare')->assertOk()->assertContent('de_CH');
 });
 
 it('stores the url lang when accept-language differs', function () {
-    config(['locale.countries' => ['ch'], 'locale.languages' => ['en', 'it']]);
+    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['en', 'it']]);
 
     $this->withHeaders(['Accept-Language' => 'it'])
         ->get('/fr-ch/page')
@@ -201,7 +232,7 @@ it('stores the url lang when accept-language differs', function () {
 });
 
 it('stores both cookies when only one is present', function (array $cookies) {
-    config(['locale.countries' => ['it'], 'locale.languages' => ['en']]);
+    config(['locale.countries' => ['it', 'ch'], 'locale.languages' => ['en']]);
 
     $this->withUnencryptedCookies($cookies)
         ->get('/fr-de/page')
@@ -230,7 +261,7 @@ it('does not rewrite cookies that already match the url', function () {
 it('does not write cookies when the response fails', function () {
     Route::middleware(['locale.url', 'locale.request', 'locale'])->get('/{prefix}/fail', fn () => response('no', 404));
 
-    config(['locale.countries' => ['ch'], 'locale.languages' => ['fr']]);
+    config(['locale.countries' => ['ch', 'de'], 'locale.languages' => ['fr']]);
 
     $this->withUnencryptedCookies(['country' => 'it'])
         ->get('/fr-ch/fail')
@@ -268,7 +299,7 @@ it('drops the country when a lang-only url follows a country url', function () {
 
 it('does not drift the country from french france to english', function () {
     Route::middleware(['locale.url', 'locale.request', 'locale'])
-        ->get('/{prefix}/where', fn (): string => app()->getLocale().'-'.(country() ?? ''));
+        ->get('/{prefix}/where', fn (): string => app()->getLocale() . '-' . (country() ?? ''));
 
     config(['locale.countries' => ['fr', 'it'], 'locale.languages' => ['fr', 'en']]);
 

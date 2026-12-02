@@ -12,7 +12,7 @@ beforeEach(function () {
 it('keeps the query string', function () {
     config(['locale.countries' => ['it'], 'locale.languages' => ['en']]);
 
-    $this->get('/test?b=2&a=1')->assertRedirect('/en-it/test?b=2&a=1');
+    $this->get('/test?b=2&a=1')->assertRedirect('/en/test?b=2&a=1');
 });
 
 it('redirects using country then language', function (array $config, string $locale, array $headers, string $target, array $cookies = []) {
@@ -25,7 +25,9 @@ it('redirects using country then language', function (array $config, string $loc
 
     $response->assertPlainCookie('lang', $lang);
 
-    if (count($config['locale.countries']) > 1 && $country !== null) {
+    $country ??= count($config['locale.countries']) === 1 ? $config['locale.countries'][0] : null;
+
+    if ($country !== null) {
         $response->assertPlainCookie('country', $country);
     } else {
         $response->assertCookieMissing('country');
@@ -35,7 +37,7 @@ it('redirects using country then language', function (array $config, string $loc
         ['locale.countries' => ['it'], 'locale.languages' => ['en']],
         'en',
         ['CF-IPCountry' => 'DE'],
-        '/en-it/test',
+        '/en/test',
     ],
     'cloudflare country' => [
         ['locale.countries' => ['it', 'de'], 'locale.languages' => ['en']],
@@ -65,31 +67,31 @@ it('redirects using country then language', function (array $config, string $loc
         ['locale.countries' => ['it'], 'locale.languages' => ['it']],
         'en',
         ['Accept-Language' => 'en,de;q=0.5'],
-        '/it-it/test',
+        '/it/test',
     ],
     'highest user language' => [
         ['locale.countries' => ['it'], 'locale.languages' => ['en', 'it', 'de']],
         'en',
         ['Accept-Language' => 'fr,it;q=0.8,en;q=0.2'],
-        '/it-it/test',
+        '/it/test',
     ],
     'first language when user matches none' => [
         ['locale.countries' => ['it'], 'locale.languages' => ['en', 'it']],
         'de',
         ['Accept-Language' => 'fr'],
-        '/en-it/test',
+        '/en/test',
     ],
     'app locale when no languages' => [
         ['locale.countries' => ['it'], 'locale.languages' => []],
         'de',
         ['Accept-Language' => 'fr'],
-        '/de-it/test',
+        '/de/test',
     ],
     'app locale drops region' => [
         ['locale.countries' => ['it'], 'locale.languages' => []],
         'en_CH',
         ['Accept-Language' => 'fr'],
-        '/en-it/test',
+        '/en/test',
     ],
     'country cookie beats cloudflare' => [
         ['locale.countries' => ['it', 'de'], 'locale.languages' => ['en']],
@@ -109,28 +111,28 @@ it('redirects using country then language', function (array $config, string $loc
         ['locale.countries' => ['it'], 'locale.languages' => ['en']],
         'en',
         ['CF-IPCountry' => 'DE'],
-        '/en-it/test',
+        '/en/test',
         ['country' => 'de'],
     ],
     'lang cookie beats accept-language' => [
         ['locale.countries' => ['it'], 'locale.languages' => ['en', 'it']],
         'en',
         ['Accept-Language' => 'en'],
-        '/it-it/test',
+        '/it/test',
         ['lang' => 'it'],
     ],
     'lang cookie not allowed falls through' => [
         ['locale.countries' => ['it'], 'locale.languages' => ['en', 'it']],
         'en',
         ['Accept-Language' => 'it'],
-        '/it-it/test',
+        '/it/test',
         ['lang' => 'fr'],
     ],
     'one language ignores cookie' => [
         ['locale.countries' => ['it'], 'locale.languages' => ['en']],
         'en',
         ['Accept-Language' => 'it'],
-        '/en-it/test',
+        '/en/test',
         ['lang' => 'it'],
     ],
 ]);

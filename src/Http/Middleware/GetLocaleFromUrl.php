@@ -23,9 +23,19 @@ final class GetLocaleFromUrl
         $lang = $m[1];
         $country = $m[2] ?? '';
 
+        /** @var list<string> $countries */
+        $countries = config('locale.countries', []);
+        $fixedCountry = count($countries) === 1;
+
+        if ($fixedCountry && $country !== '') {
+            $qs = $request->server->getString('QUERY_STRING');
+
+            return redirect('/' . $lang . mb_substr($request->path(), mb_strlen($segment)) . ($qs === '' ? '' : '?' . $qs), 301);
+        }
+
         $storedLang = LocaleCookie::value($request, 'lang');
         $storedCountry = LocaleCookie::value($request, 'country');
-        $dropCountry = $country === '' && $storedCountry !== '';
+        $dropCountry = $country === '' && $storedCountry !== '' && ! $fixedCountry;
 
         /** @var array<string, string> $cookies */
         $cookies = [];

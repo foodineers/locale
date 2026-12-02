@@ -19,13 +19,13 @@ final class LocaleRedirector
         $lang = LocaleResolver::language($request);
         $country = LocaleResolver::country($request);
 
-        $prefix = $country === null ? $lang : $lang . '-' . $country;
+        $prefix = $country === null || count($countries) === 1 ? $lang : $lang . '-' . $country;
         $qs = $request->server->getString('QUERY_STRING');
 
         $redirect = redirect('/' . $prefix . '/' . $request->path() . ($qs === '' ? '' : '?' . $qs))
             ->withCookie(LocaleCookie::make('lang', $lang));
 
-        if (count($countries) > 1 && $country !== null) {
+        if ($country !== null) {
             $redirect->withCookie(LocaleCookie::make('country', $country));
         }
 
