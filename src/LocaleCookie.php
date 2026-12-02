@@ -41,4 +41,9 @@ final class LocaleCookie
         return cookie()->make($name, $value, self::MINUTES, $path, $domain, $secure, $httpOnly, false, $sameSite)
             ->withPartitioned($partitioned);
     }
+
+    public static function forget(string $name): Cookie
+    {
+        return self::make($name, '')->withExpires(1);
+    }
 }
