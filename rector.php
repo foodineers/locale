@@ -28,7 +28,7 @@ return RectorConfig::configure()
     )
     ->withComposerBased(laravel: true)
     ->withCache(
-        cacheDirectory: '/.build/rector',
+        cacheDirectory: __DIR__ . '/.build/rector',
         cacheClass: FileCacheStorage::class,
     )
     ->withPaths([
