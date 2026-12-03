@@ -21,7 +21,5 @@ it('renders the flag for the country cookie', function () {
     Route::get('/flag', fn (): string => Blade::render("@countryFlag('h-4')"));
 
     $this->withUnencryptedCookies(['country' => 'it'])
-        ->get('/flag')
-        ->assertOk()
-        ->assertSee(svg('flag-country-it', 'h-4')->toHtml(), false);
+        ->get('/flag')->assertOk()->assertSeeHtml(svg('flag-country-it', 'h-4')->toHtml());
 });
