@@ -68,3 +68,5 @@ The redirector always queues a one-year `lang` cookie. It queues `country` whene
 Cookies `lang` and `country` last one year and copy `session.path`, `session.domain`, `session.secure`, `session.http_only`, `session.same_site`, and `session.partitioned`. Read them with `$request->cookie()`, not `$_COOKIE`.
 
 `country()` returns that cookie as two lowercase letters, or null when it is missing or not two letters.
+
+`@countryFlag` compiles to `@svg('flag-country-'.country(), ...)`. Further arguments are passed through, so `@countryFlag('w-6 h-6')` sets the class on the `outhebox/blade-flags` icon.
