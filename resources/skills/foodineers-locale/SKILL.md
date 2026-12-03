@@ -4,7 +4,7 @@ description: >-
   Wires foodineers/locale for /{lang} and /{lang}-{country} URLs: config
   locale.countries and locale.languages, the locale middleware, and
   LocaleRedirector. Use when adding or changing country or language prefixes,
-  lang or country cookies, SetLocale, GetLocaleFromUrl, SetLocaleFromRequest, LocaleRedirector, CF-IPCountry,
+  lang or country cookies, SetLocale, GetLocaleFromUrl, SetLocaleFromRequest, LocaleRedirector, LocaleManager, CF-IPCountry,
   Accept-Language, or config/locale.php in an app that requires foodineers/locale.
 ---
 
@@ -67,4 +67,6 @@ The redirector always queues a one-year `lang` cookie. It queues `country` whene
 
 Cookies `lang` and `country` last one year and copy `session.path`, `session.domain`, `session.secure`, `session.http_only`, `session.same_site`, and `session.partitioned`. Read them with `$request->cookie()`, not `$_COOKIE`.
 
-`country()` returns that cookie as two lowercase letters, or null when it is missing or not two letters.
+`LocaleManager` (`country()`, `language()`, `lang()`, `currency()`, `locale()`) reads the same cookies and config. Country, language, currency, and locale are resolved separately.
+
+`country()` returns `Foodineers\Global\Country` or null. `language()` and `lang()` return the language code; global-data has no Language type. `currency()` returns `Foodineers\Global\Currency` or null: the `currency` cookie when it is in `locale.currencies`, otherwise the first configured currency, otherwise null. A country's tender currency is not used. `locale()` returns `app()->getLocale()`. Helpers of the same names call the manager. No authenticated-user override.

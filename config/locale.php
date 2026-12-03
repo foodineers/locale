@@ -8,4 +8,7 @@ return [
     'countries' => ['it'],
 
     'languages' => ['en', 'it'],
+
+    /** ISO 4217. One entry is always used. Several: cookie `currency`, else the first. Empty: none. Not taken from the country. */
+    'currencies' => [],
 ];

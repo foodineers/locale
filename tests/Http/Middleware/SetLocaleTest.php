@@ -159,11 +159,11 @@ it('throws when a country prefix is used and one country is configured', functio
 
 it('exposes the single configured country through country()', function () {
     Route::middleware(['locale.url', 'locale.request', 'locale'])
-        ->get('/{prefix}/where', fn (): string => app()->getLocale() . '-' . (country() ?? ''));
+        ->get('/{prefix}/where', fn (): string => app()->getLocale() . '-' . (country()?->code ?? ''));
 
     config(['locale.countries' => ['ch'], 'locale.languages' => ['de', 'it']]);
 
-    $this->get('/it/where')->assertOk()->assertContent('it_CH-ch');
+    $this->get('/it/where')->assertOk()->assertContent('it_CH-CH');
 });
 
 it('copies session cookie settings onto locale cookies', function () {
@@ -291,13 +291,13 @@ it('drops the country when a lang-only url follows a country url', function () {
 
 it('does not drift the country from french france to english', function () {
     Route::middleware(['locale.url', 'locale.request', 'locale'])
-        ->get('/{prefix}/where', fn (): string => app()->getLocale() . '-' . (country() ?? ''));
+        ->get('/{prefix}/where', fn (): string => app()->getLocale() . '-' . (country()?->code ?? ''));
 
     config(['locale.countries' => ['fr', 'it'], 'locale.languages' => ['fr', 'en']]);
 
     $this->get('/fr-fr/where')
         ->assertOk()
-        ->assertContent('fr_FR-fr')
+        ->assertContent('fr_FR-FR')
         ->assertPlainCookie('lang', 'fr')
         ->assertPlainCookie('country', 'fr');
 

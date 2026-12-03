@@ -37,7 +37,16 @@ Route::get('/{path?}', LocaleRedirector::class)
     ->where('path', '^(?![a-z]{2}(-[a-z]{2})?(/|$)).*');
 ```
 
-`locale` is `SetLocale`. It sets `de` or `de_CH` from the `lang` and `country` cookies. `country()` returns the `country` cookie as two lowercase letters, or null.
+`locale` is `SetLocale`. It sets `de` or `de_CH` from the `lang` and `country` cookies.
+
+```php
+country();  // Foodineers\Global\Country|null
+language(); lang(); // string, e.g. "de"
+currency(); // Foodineers\Global\Currency|null
+locale();   // app locale, e.g. "de_CH"
+```
+
+`config locale.currencies` is ISO 4217. Empty means no currency. One entry is always used. Several use the `currency` cookie, then the first entry. Currency is not taken from the country.
 
 ## Agent skill
 

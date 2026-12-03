@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+use Foodineers\Locale\LocaleManager;
+use Illuminate\Support\Facades\Route;
+
+it('resolves country, language, currency, and locale separately', function () {
+    config([
+        'locale.countries' => ['ch', 'it'],
+        'locale.languages' => ['de', 'en'],
+        'locale.currencies' => ['EUR', 'CHF'],
+    ]);
+
+    app()->setLocale('en');
+
+    Route::middleware('locale')->get('/ctx', fn (): string => implode('|', [
+        country()?->code ?? '',
+        language(),
+        lang(),
+        app(LocaleManager::class)->lang(),
+        currency()?->code ?? '',
+        locale(),
+        app(LocaleManager::class)->country()?->code ?? '',
+    ]));
+
+    $this->withUnencryptedCookies([
+        'country' => 'ch',
+        'lang' => 'de',
+        'currency' => 'eur',
+    ])->get('/ctx')->assertOk()->assertContent('CH|de|de|de|EUR|de_CH|CH');
+});
+
+it('keeps currency off the country tender', function () {
+    config([
+        'locale.countries' => ['ch'],
+        'locale.languages' => ['de'],
+        'locale.currencies' => ['EUR', 'CHF'],
+    ]);
+
+    Route::get('/money', fn (): string => (country()?->code ?? '') . ':' . (currency()?->code ?? ''));
+
+    $this->withUnencryptedCookies(['currency' => 'EUR'])
+        ->get('/money')
+        ->assertOk()
+        ->assertContent('CH:EUR');
+});
+
+it('uses the only configured currency', function () {
+    config(['locale.currencies' => ['usd']]);
+
+    Route::get('/one', fn (): string => currency()?->code ?? '');
+
+    $this->withUnencryptedCookies(['currency' => 'EUR'])->get('/one')->assertOk()->assertContent('USD');
+});
+
+it('returns null currency when none are configured', function () {
+    config(['locale.currencies' => []]);
+
+    Route::get('/none', fn (): string => currency()?->code ?? 'none');
+
+    $this->get('/none')->assertOk()->assertContent('none');
+});
+
+it('falls back to the first currency when the cookie is not allowed', function () {
+    config(['locale.currencies' => ['EUR', 'CHF']]);
+
+    Route::get('/fallback', fn (): string => currency()?->code ?? '');
+
+    $this->withUnencryptedCookies(['currency' => 'USD'])->get('/fallback')->assertOk()->assertContent('EUR');
+});
+
+it('returns null when the configured country is unknown', function () {
+    config(['locale.countries' => ['zz'], 'locale.languages' => ['en']]);
+
+    Route::get('/missing', fn (): string => country()?->code ?? 'none');
+
+    $this->get('/missing')->assertOk()->assertContent('none');
+});
+
+it('does not derive locale from the country cookie', function () {
+    config([
+        'locale.countries' => ['ch', 'it'],
+        'locale.languages' => ['de'],
+        'locale.currencies' => [],
+    ]);
+
+    app()->setLocale('fr');
+
+    Route::get('/plain', fn (): string => locale() . ':' . (country()?->code ?? ''));
+
+    $this->withUnencryptedCookies(['country' => 'ch', 'lang' => 'de'])
+        ->get('/plain')
+        ->assertOk()
+        ->assertContent('fr:CH');
+});

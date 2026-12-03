@@ -2,13 +2,41 @@
 
 declare(strict_types=1);
 
-if (! function_exists('country')) {
-    function country(): ?string
-    {
-        $value = request()->cookie('country');
+use Foodineers\Global\Country;
+use Foodineers\Global\Currency;
+use Foodineers\Locale\LocaleManager;
 
-        return is_string($value) && preg_match('/^[a-z]{2}$/i', $value) === 1
-            ? mb_strtolower($value)
-            : null;
+if (! function_exists('country')) {
+    function country(): ?Country
+    {
+        return app(LocaleManager::class)->country();
+    }
+}
+
+if (! function_exists('language')) {
+    function language(): string
+    {
+        return app(LocaleManager::class)->language();
+    }
+}
+
+if (! function_exists('lang')) {
+    function lang(): string
+    {
+        return app(LocaleManager::class)->lang();
+    }
+}
+
+if (! function_exists('currency')) {
+    function currency(): ?Currency
+    {
+        return app(LocaleManager::class)->currency();
+    }
+}
+
+if (! function_exists('locale')) {
+    function locale(): string
+    {
+        return app(LocaleManager::class)->locale();
     }
 }
