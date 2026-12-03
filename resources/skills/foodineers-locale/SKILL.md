@@ -71,4 +71,4 @@ Cookies `lang` and `country` last one year and copy `session.path`, `session.dom
 
 `country()` returns `Foodineers\Global\Country` or null. `language()` and `lang()` return the language code; global-data has no Language type. `currency()` returns `Foodineers\Global\Currency` or null: the `currency` cookie when it is in `locale.currencies`, otherwise the first configured currency, otherwise null. A country's tender currency is not used. `locale()` returns `app()->getLocale()`. Helpers of the same names call the manager. No authenticated-user override.
 
-`@countryFlag` compiles to `@svg('flag-country-'.country(), ...)`. Further arguments are passed through, so `@countryFlag('w-6 h-6')` sets the class on the `outhebox/blade-flags` icon.
+`@countryFlag` compiles to `@svg('flag-country-'.strtolower(country()?->code ?? ''), ...)`. Further arguments are passed through, so `@countryFlag('w-6 h-6')` sets the class on the `outhebox/blade-flags` icon.

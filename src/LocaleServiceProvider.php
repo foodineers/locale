@@ -30,12 +30,12 @@ final class LocaleServiceProvider extends PackageServiceProvider
         $router->aliasMiddleware('locale.request', SetLocaleFromRequest::class);
         $router->aliasMiddleware('locale', SetLocale::class);
 
-        Blade::anonymousComponentPath($this->package->basePath('/resources/views/components'), 'locale');
+        Blade::anonymousComponentPath($this->package->basePath('/../resources/views/components'), 'locale');
 
         Blade::directive('countryFlag', function (string $expression): string {
             $arguments = $expression === '' ? '' : ", {$expression}";
 
-            return "<?php echo e(svg('flag-country-'.country(){$arguments})); ?>";
+            return "<?php echo e(svg('flag-country-'.strtolower(country()?->code ?? ''){$arguments})); ?>";
         });
     }
 }
