@@ -9,34 +9,34 @@ use Foodineers\Locale\LocaleManager;
 if (! function_exists('country')) {
     function country(): ?Country
     {
-        return app(LocaleManager::class)->country();
+        return resolve(LocaleManager::class)->country();
     }
 }
 
 if (! function_exists('language')) {
     function language(): string
     {
-        return app(LocaleManager::class)->language();
+        return resolve(LocaleManager::class)->language();
     }
 }
 
 if (! function_exists('lang')) {
     function lang(): string
     {
-        return app(LocaleManager::class)->lang();
+        return resolve(LocaleManager::class)->lang();
     }
 }
 
 if (! function_exists('currency')) {
     function currency(): ?Currency
     {
-        return app(LocaleManager::class)->currency();
+        return resolve(LocaleManager::class)->currency();
     }
 }
 
 if (! function_exists('locale')) {
     function locale(): string
     {
-        return app(LocaleManager::class)->locale();
+        return resolve(LocaleManager::class)->locale();
     }
 }

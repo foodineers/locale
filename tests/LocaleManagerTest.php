@@ -18,10 +18,10 @@ it('resolves country, language, currency, and locale separately', function () {
         country()?->code ?? '',
         language(),
         lang(),
-        app(LocaleManager::class)->lang(),
+        resolve(LocaleManager::class)->lang(),
         currency()?->code ?? '',
         locale(),
-        app(LocaleManager::class)->country()?->code ?? '',
+        resolve(LocaleManager::class)->country()?->code ?? '',
     ]));
 
     $this->withUnencryptedCookies([
