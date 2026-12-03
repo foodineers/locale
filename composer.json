@@ -18,8 +18,13 @@
     ],
     "require": {
         "php": "^8.5",
+<<<<<<< HEAD
         "foodineers/global-data": "dev-main",
         "illuminate/contracts": "^11.0||^12.0||^13.0",
+=======
+        "illuminate/contracts": "^11.0||^12.0||^13.0",
+        "outhebox/blade-flags": "^1.7",
+>>>>>>> 4298db832e5052f795ab36bb3d04565b9a1af601
         "spatie/laravel-package-tools": "^1.16"
     },
     "require-dev": {

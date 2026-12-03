@@ -2,9 +2,11 @@
 
 namespace Foodineers\Locale\Tests;
 
+use BladeUI\Icons\BladeIconsServiceProvider;
+use Foodineers\Locale\LocaleServiceProvider;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Orchestra\Testbench\TestCase as Orchestra;
-use Foodineers\Locale\LocaleServiceProvider;
+use OutheBox\BladeFlags\BladeFlagsServiceProvider;
 
 class TestCase extends Orchestra
 {
@@ -20,6 +22,8 @@ class TestCase extends Orchestra
     protected function getPackageProviders($app)
     {
         return [
+            BladeIconsServiceProvider::class,
+            BladeFlagsServiceProvider::class,
             LocaleServiceProvider::class,
         ];
     }

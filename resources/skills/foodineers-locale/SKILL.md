@@ -67,6 +67,12 @@ The redirector always queues a one-year `lang` cookie. It queues `country` whene
 
 Cookies `lang` and `country` last one year and copy `session.path`, `session.domain`, `session.secure`, `session.http_only`, `session.same_site`, and `session.partitioned`. Read them with `$request->cookie()`, not `$_COOKIE`.
 
+<<<<<<< HEAD
 `LocaleManager` (`country()`, `language()`, `lang()`, `currency()`, `locale()`) reads the same cookies and config. Country, language, currency, and locale are resolved separately.
 
 `country()` returns `Foodineers\Global\Country` or null. `language()` and `lang()` return the language code; global-data has no Language type. `currency()` returns `Foodineers\Global\Currency` or null: the `currency` cookie when it is in `locale.currencies`, otherwise the first configured currency, otherwise null. A country's tender currency is not used. `locale()` returns `app()->getLocale()`. Helpers of the same names call the manager. No authenticated-user override.
+=======
+`country()` returns that cookie as two lowercase letters, or null when it is missing or not two letters.
+
+`@countryFlag` compiles to `@svg('flag-country-'.country(), ...)`. Further arguments are passed through, so `@countryFlag('w-6 h-6')` sets the class on the `outhebox/blade-flags` icon.
+>>>>>>> 4298db832e5052f795ab36bb3d04565b9a1af601

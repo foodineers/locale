@@ -8,6 +8,7 @@ use Foodineers\Locale\Http\Middleware\GetLocaleFromUrl;
 use Foodineers\Locale\Http\Middleware\SetLocale;
 use Foodineers\Locale\Http\Middleware\SetLocaleFromRequest;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Blade;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -28,5 +29,11 @@ final class LocaleServiceProvider extends PackageServiceProvider
         $router->aliasMiddleware('locale.url', GetLocaleFromUrl::class);
         $router->aliasMiddleware('locale.request', SetLocaleFromRequest::class);
         $router->aliasMiddleware('locale', SetLocale::class);
+
+        Blade::directive('countryFlag', function (string $expression): string {
+            $arguments = $expression === '' ? '' : ", {$expression}";
+
+            return "<?php echo e(svg('flag-country-'.country(){$arguments})); ?>";
+        });
     }
 }
