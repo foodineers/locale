@@ -12,7 +12,7 @@ description: >-
 
 Prefix is `{lang}` or `{lang}-{country}`, one hyphen, lowercase. `en-it` is English for Italy. `zh-hans` is not a valid prefix.
 
-There is no `Foodineers\Locale` class, no migrations, and no views. Publish only `locale-config`.
+There is no `Foodineers\Locale` class and no migrations. Publish only `locale-config`. `<x-locale::country-select>` is the country combobox (`name`, `value`).
 
 ## Wire-up
 
