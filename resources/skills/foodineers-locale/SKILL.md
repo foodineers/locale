@@ -12,7 +12,7 @@ description: >-
 
 Prefix is `{lang}` or `{lang}-{country}`, one hyphen, lowercase. `en-it` is English for Italy. `zh-hans` is not a valid prefix.
 
-There is no `Foodineers\Locale` class and no migrations. Publish only `locale-config`. `<x-locale::country-select>` is the country combobox (`name`, `value`).
+There is no `Foodineers\Locale` class and no migrations. Publish only `locale-config`. `<x-locale::country-select>` is the country select (`name`, `value`). `lock` keeps the chosen country until it is cleared. Without `lock`, a click opens the list and a click sets the country.
 
 ## Wire-up
 
@@ -38,6 +38,19 @@ Route::get('/{path?}', LocaleRedirector::class)
 The `where` keeps `/en-it/about` off the redirector. Without it the redirector nests the prefix (`/en-it/en-it/about`). Do not put `locale` middleware on the redirector route.
 
 `/` redirects to `/{prefix}//`. Browsers collapse that to `/{prefix}/`. The query string is kept, in the original order.
+
+## Switching on unprefixed routes
+
+Routes with no prefix (`locale.request` and `locale`, not `locale.url`) read only the cookies. To let the user change them, the package registers `POST /_locale` (route name `locale.switch`, `web` middleware, so CSRF applies). Do not register it again and do not put it under the `{locale}` group.
+
+Fields, both optional. It lowercases them, writes the cookies and redirects `back()`:
+
+- `lang`: must be in `locale.languages`. Absent leaves the language alone. Empty is a 422.
+- `country`: must be in `locale.countries`. Absent leaves the country alone. Empty forgets the cookie. Ignored when one country is configured.
+
+An empty config list accepts any two-letter code. Invalid input is a 422 and writes nothing.
+
+On a prefixed page (`/en-it/about`) this has no effect: `GetLocaleFromUrl` rewrites the cookies from the prefix. Use prefix links there.
 
 ## Resolution
 
@@ -71,4 +84,4 @@ Cookies `lang` and `country` last one year and copy `session.path`, `session.dom
 
 `country()` returns `Foodineers\Global\Country` or null. `language()` and `lang()` return `Foodineers\Global\Language` or null (`de_CH` is `de`). `currency()` returns `Foodineers\Global\Currency` or null: the `currency` cookie when it is in `locale.currencies`, otherwise the first configured currency, otherwise null. A country's tender currency is not used. `locale()` returns `app()->getLocale()`. Helpers of the same names call the manager. No authenticated-user override.
 
-`@countryFlag` compiles to `@svg('flag-country-'.strtolower(country()?->code ?? ''), ...)`. Further arguments are passed through, so `@countryFlag('w-6 h-6')` sets the class on the `outhebox/blade-flags` icon.
+`@countryFlag` renders `svg('flag-country-'.strtolower(country()->code), ...)`. Further arguments are passed through, so `@countryFlag('w-6 h-6')` sets the class on the `outhebox/blade-flags` icon. No country renders a slate rectangle (`fill="slategray"`, same 36×26 viewBox) with that class.
