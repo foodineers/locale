@@ -8,11 +8,6 @@ use Illuminate\Http\Request;
 
 final class LocaleResolver
 {
-    public static function lang(Request $request): string
-    {
-        return self::language($request);
-    }
-
     public static function language(Request $request): string
     {
         /** @var list<string> $languages */
