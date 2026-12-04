@@ -18,6 +18,7 @@ final class LocaleSwitcher
 
         $request->merge(array_map(fn (mixed $v): mixed => is_string($v) ? mb_strtolower($v) : $v, $request->only('lang', 'country')));
 
+        /** @var array{lang?: string, country?: string|null} $data */
         $data = $request->validate([
             'lang' => ['sometimes', 'required', ...self::rule('languages')],
             // one configured country is always used, so the field is not validated or read
