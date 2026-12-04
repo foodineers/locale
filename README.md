@@ -41,7 +41,7 @@ Route::get('/{path?}', LocaleRedirector::class)
 
 ```php
 country();  // Foodineers\Global\Country|null
-language(); lang(); // string, e.g. "de"
+language(); lang(); // Foodineers\Global\Language|null, language of the current locale (de_CH → de)
 currency(); // Foodineers\Global\Currency|null
 locale();   // app locale, e.g. "de_CH"
 ```

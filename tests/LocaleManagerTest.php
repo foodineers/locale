@@ -16,9 +16,9 @@ it('resolves country, language, currency, and locale separately', function () {
 
     Route::middleware('locale')->get('/ctx', fn (): string => implode('|', [
         country()?->code ?? '',
-        language(),
-        lang(),
-        resolve(LocaleManager::class)->lang(),
+        language()?->code ?? '',
+        lang()?->code ?? '',
+        resolve(LocaleManager::class)->lang()?->code ?? '',
         currency()?->code ?? '',
         locale(),
         resolve(LocaleManager::class)->country()?->code ?? '',
@@ -68,6 +68,17 @@ it('falls back to the first currency when the cookie is not allowed', function (
     Route::get('/fallback', fn (): string => currency()?->code ?? '');
 
     $this->withUnencryptedCookies(['currency' => 'USD'])->get('/fallback')->assertOk()->assertContent('EUR');
+});
+
+it('returns the cookie language written into the current locale', function () {
+    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['en']]);
+
+    Route::middleware('locale')->get('/lang', fn (): string => (language()?->code ?? 'none') . ':' . locale());
+
+    $this->withUnencryptedCookies(['lang' => 'de', 'country' => 'ch'])
+        ->get('/lang')
+        ->assertOk()
+        ->assertContent('de:de_CH');
 });
 
 it('returns null when the configured country is unknown', function () {

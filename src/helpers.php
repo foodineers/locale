@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Foodineers\Global\Country;
 use Foodineers\Global\Currency;
+use Foodineers\Global\Language;
 use Foodineers\Locale\LocaleManager;
 
 function country(): ?Country
@@ -11,12 +12,12 @@ function country(): ?Country
     return resolve(LocaleManager::class)->country();
 }
 
-function language(): string
+function language(): ?Language
 {
     return resolve(LocaleManager::class)->language();
 }
 
-function lang(): string
+function lang(): ?Language
 {
     return resolve(LocaleManager::class)->lang();
 }

@@ -6,6 +6,7 @@ namespace Foodineers\Locale;
 
 use Foodineers\Global\Country;
 use Foodineers\Global\Currency;
+use Foodineers\Global\Language;
 
 final class LocaleManager
 {
@@ -16,14 +17,14 @@ final class LocaleManager
         return $code === null ? null : Country::find($code);
     }
 
-    public function language(): string
+    public function language(): ?Language
     {
         return $this->lang();
     }
 
-    public function lang(): string
+    public function lang(): ?Language
     {
-        return LocaleResolver::lang(request());
+        return Language::find(explode('_', app()->getLocale())[0]);
     }
 
     public function currency(): ?Currency
