@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Foodineers\Locale;
 
+use Foodineers\Locale\Http\Controllers\LocaleSwitcher;
 use Foodineers\Locale\Http\Middleware\GetLocaleFromUrl;
 use Foodineers\Locale\Http\Middleware\SetLocale;
 use Foodineers\Locale\Http\Middleware\SetLocaleFromRequest;
 use Illuminate\Routing\Router;
-use Foodineers\Locale\Http\Controllers\LocaleSwitcher;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Spatie\LaravelPackageTools\Package;
