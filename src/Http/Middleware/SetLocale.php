@@ -15,7 +15,10 @@ final class SetLocale
     public function handle(Request $request, Closure $next): Response
     {
         $lang = LocaleCookie::value($request, 'lang');
-        $country = LocaleCookie::value($request, 'country');
+
+        /** @var list<string> $countries */
+        $countries = config('locale.countries', []);
+        $country = count($countries) === 1 ? $countries[0] : LocaleCookie::value($request, 'country');
 
         if ($lang !== '') {
             app()->setLocale(mb_strlen($country) === 2 ? $lang . '_' . mb_strtoupper($country) : $lang);

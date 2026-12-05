@@ -195,6 +195,18 @@ it('copies session cookie settings onto locale cookies', function () {
     }
 });
 
+it('sets the only configured country', function () {
+    Route::middleware('locale')->get('/only', fn () => app()->getLocale());
+
+    config(['locale.countries' => ['ch']]);
+
+    $this->withUnencryptedCookies(['lang' => 'de', 'country' => 'it'])
+        ->get('/only')
+        ->assertOk()
+        ->assertContent('de_CH')
+        ->assertCookieMissing('country');
+});
+
 it('applies the lang cookie and ignores the url', function () {
     Route::middleware('locale')->get('/plain', fn () => app()->getLocale());
 
