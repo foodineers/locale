@@ -39,6 +39,23 @@ The `where` keeps `/en-it/about` off the redirector. Without it the redirector n
 
 `/` redirects to `/{prefix}//`. Browsers collapse that to `/{prefix}/`. The query string is kept, in the original order.
 
+## Main language without a prefix
+
+One country, one language with no prefix (`/about` is Italian), other languages on `/{lang}` (`/en/about`). Do not register `LocaleRedirector` for those paths. Leave the main language out of the prefix pattern. Put only `locale:it` on the unprefixed routes. `it` must be in `locale.languages`, or any two-letter code when that list is empty. Do not add `locale.url` or `locale.request` there. `locale.request` would queue a second `lang` cookie.
+
+```php
+Route::middleware(['locale.url', 'locale.request', 'locale'])
+    ->prefix('{locale}')
+    ->where(['locale' => 'en|de'])
+    ->group(function () {
+        Route::get('/about', AboutController::class);
+    });
+
+Route::middleware('locale:it')->group(function () {
+    Route::get('/about', AboutController::class);
+});
+```
+
 ## Switching on unprefixed routes
 
 Routes with no prefix (`locale.request` and `locale`, not `locale.url`) read only the cookies. To let the user change them, the package registers `POST /_locale` (route name `locale.switch`, `web` middleware, so CSRF applies). Do not register it again and do not put it under the `{locale}` group.
@@ -66,7 +83,7 @@ Prefixed routes run three middlewares, in order. Do not put them on the redirect
 
 `SetLocaleFromRequest` uses the same choice as `LocaleRedirector`. It writes a cookie only when that choice differs from the cookie already on the request, and it does not replace a cookie that already matches the URL prefix. It writes `country` whenever one was chosen, so a single configured country is always stored. That is what fills a missing cookie from `CF-IPCountry` or `Accept-Language`.
 
-`SetLocale` reads the `lang` cookie and calls `app()->setLocale()`. With exactly one configured country it appends that country and ignores the `country` cookie. Otherwise it appends a two-letter `country` cookie and does not read config. It does not read the URL. Other middleware writes the cookies. The country is appended as `_{COUNTRY}` (`de` and `ch` become `de_CH`). No country means the language only. A missing `lang` cookie leaves the app locale unchanged.
+`SetLocale` reads the `lang` cookie and calls `app()->setLocale()`. An argument (`locale:it`) forces that language first. The code must be in `locale.languages`, or any two-letter code when that list is empty, otherwise `LocaleException`. It sets the request `lang` cookie, then resolves as usual. A successful response writes `lang` when it changed. A failed response writes nothing. With exactly one configured country it appends that country and ignores the `country` cookie. Otherwise it appends a two-letter `country` cookie and does not read config. It does not read the URL. Other middleware writes the cookies. The country is appended as `_{COUNTRY}` (`de` and `ch` become `de_CH`). No country means the language only. A missing `lang` cookie leaves the app locale unchanged.
 
 `LocaleRedirector` picks the target. It does not set the app locale.
 

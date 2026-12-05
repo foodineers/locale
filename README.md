@@ -39,6 +39,21 @@ Route::get('/{path?}', LocaleRedirector::class)
 
 `locale` is `SetLocale`. It sets `de` or `de_CH` from the `lang` and `country` cookies.
 
+One country can keep its main language unprefixed. Other languages stay on `locale.url`. Leave the main language out of the prefix pattern, and do not register `LocaleRedirector` for those paths. `locale:it` forces Italian and writes the `lang` cookie. One configured country, or a `country` cookie, is appended (`it_IT`, `it_DE`). Otherwise the locale is `it`. Do not add `locale.url` or `locale.request` on that group.
+
+```php
+Route::middleware(['locale.url', 'locale.request', 'locale'])
+    ->prefix('{locale}')
+    ->where(['locale' => 'en|de'])
+    ->group(function () {
+        Route::get('/about', AboutController::class);
+    });
+
+Route::middleware('locale:it')->group(function () {
+    Route::get('/about', AboutController::class);
+});
+```
+
 ```php
 country();  // Foodineers\Global\Country|null
 language(); lang(); // Foodineers\Global\Language|null, language of the current locale (de_CH → de)

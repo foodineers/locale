@@ -343,3 +343,27 @@ it('fills a missing country from the request', function () {
         ->assertPlainCookie('lang', 'fr')
         ->assertPlainCookie('country', 'it');
 });
+
+it('forces the middleware language on an unprefixed route', function () {
+    Route::middleware('locale:it')->get('/bare', fn () => app()->getLocale());
+
+    config(['locale.countries' => ['it'], 'locale.languages' => ['it', 'en']]);
+
+    $this->withUnencryptedCookies(['lang' => 'en'])
+        ->get('/bare')
+        ->assertOk()
+        ->assertContent('it_IT')
+        ->assertPlainCookie('lang', 'it');
+});
+
+it('appends a country to a forced language only when one is set', function () {
+    Route::middleware('locale:it')->get('/bare-it', fn () => app()->getLocale());
+
+    config(['locale.countries' => [], 'locale.languages' => ['it', 'en']]);
+
+    $this->get('/bare-it')->assertOk()->assertContent('it');
+
+    config(['locale.countries' => ['ch', 'de']]);
+
+    $this->withUnencryptedCookies(['country' => 'de'])->get('/bare-it')->assertOk()->assertContent('it_DE');
+});
