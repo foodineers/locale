@@ -51,3 +51,20 @@ it('ignores country when one is configured', function () {
         ->assertCookie('lang', 'en')
         ->assertCookieMissing('country');
 });
+
+it('accepts values that match uppercase config lists', function () {
+    config(['locale.countries' => ['IT', 'DE'], 'locale.languages' => ['EN', 'IT']]);
+
+    $this->post('/_locale', ['lang' => 'en', 'country' => 'de'])
+        ->assertCookie('lang', 'en')
+        ->assertCookie('country', 'de');
+});
+
+it('does not redirect to another host', function (string $referer) {
+    $this->from('/page')->withHeader('Referer', $referer)->post('/_locale', ['lang' => 'en'])
+        ->assertRedirect('/')
+        ->assertCookie('lang', 'en');
+})->with([
+    'https://evil.example/phish',
+    '//evil.example/phish',
+]);

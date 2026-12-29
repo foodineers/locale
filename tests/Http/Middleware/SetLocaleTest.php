@@ -411,3 +411,38 @@ it('keeps the url prefix when the locale query differs', function () {
         ->assertPlainCookie('lang', 'fr')
         ->assertPlainCookie('country', 'ch');
 });
+
+it('ignores a country cookie that is not two letters', function () {
+    Route::middleware('locale')->get('/plain-locale', fn () => app()->getLocale());
+
+    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['en']]);
+
+    $this->withUnencryptedCookies(['lang' => 'en', 'country' => '..'])
+        ->get('/plain-locale')
+        ->assertOk()
+        ->assertContent('en');
+});
+
+it('leaves the locale when the lang cookie is not two letters', function () {
+    Route::middleware('locale')->get('/plain-locale', fn () => app()->getLocale());
+
+    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['en']]);
+    app()->setLocale('it');
+
+    $this->withUnencryptedCookies(['lang' => '../', 'country' => 'ch'])
+        ->get('/plain-locale')
+        ->assertOk()
+        ->assertContent('it');
+});
+
+it('does not write request cookies when the response fails', function () {
+    Route::middleware('locale.request')->get('/open-fail', fn () => response('no', 404));
+
+    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['fr', 'en']]);
+
+    $this->withHeaders(['Accept-Language' => 'fr'])
+        ->get('/open-fail')
+        ->assertNotFound()
+        ->assertCookieMissing('lang')
+        ->assertCookieMissing('country');
+});

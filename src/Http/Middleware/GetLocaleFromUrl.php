@@ -7,6 +7,7 @@ namespace Foodineers\Locale\Http\Middleware;
 use Closure;
 use Foodineers\Locale\LocaleCookie;
 use Foodineers\Locale\LocaleException;
+use Foodineers\Locale\LocaleResolver;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -22,8 +23,7 @@ final class GetLocaleFromUrl
         $lang = $m[1];
         $country = $m[2] ?? '';
 
-        /** @var list<string> $countries */
-        $countries = config('locale.countries', []);
+        $countries = LocaleResolver::countries();
         $fixedCountry = count($countries) === 1;
 
         throw_if($fixedCountry && $country !== '', LocaleException::class, 'One country is configured; use /' . $lang . ' instead of /' . $segment . '.');

@@ -81,6 +81,10 @@ composer test
 
 See [CHANGELOG](CHANGELOG.md).
 
-## License
+## Audits
 
-MIT. See [LICENSE](LICENSE).
+This package was reviewed with the skill below.
+
+| Skill | Version | Timestamp |
+| --- | --- | --- |
+| ponytail-audit | 5.4.0 | 2026-12-29 16:35 UTC+1 |

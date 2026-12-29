@@ -8,10 +8,27 @@ use Illuminate\Http\Request;
 
 final class LocaleResolver
 {
-    public static function language(Request $request): string
+    /** @return list<string> */
+    public static function languages(): array
     {
         /** @var list<string> $languages */
         $languages = config('locale.languages', []);
+
+        return array_map(mb_strtolower(...), $languages);
+    }
+
+    /** @return list<string> */
+    public static function countries(): array
+    {
+        /** @var list<string> $countries */
+        $countries = config('locale.countries', []);
+
+        return array_map(mb_strtolower(...), $countries);
+    }
+
+    public static function language(Request $request): string
+    {
+        $languages = self::languages();
 
         if (count($languages) === 1) {
             return $languages[0];
@@ -35,8 +52,7 @@ final class LocaleResolver
 
     public static function country(Request $request): ?string
     {
-        /** @var list<string> $countries */
-        $countries = config('locale.countries', []);
+        $countries = self::countries();
 
         if (count($countries) === 1) {
             return $countries[0];

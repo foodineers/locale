@@ -146,3 +146,14 @@ it('redirects from the locale query before cookies', function () {
         ->assertPlainCookie('lang', 'fr')
         ->assertPlainCookie('country', 'ch');
 });
+
+it('matches uppercase config codes', function () {
+    config(['locale.countries' => ['CH', 'IT'], 'locale.languages' => ['FR', 'EN']]);
+
+    $this->withUnencryptedCookies(['lang' => 'en'])
+        ->withHeaders(['CF-IPCountry' => 'CH', 'Accept-Language' => 'fr'])
+        ->get('/test')
+        ->assertRedirect('/en-ch/test')
+        ->assertPlainCookie('lang', 'en')
+        ->assertPlainCookie('country', 'ch');
+});

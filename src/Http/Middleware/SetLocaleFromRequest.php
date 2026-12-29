@@ -34,6 +34,10 @@ final class SetLocaleFromRequest
 
         $response = $next($request);
 
+        if (! $response->isSuccessful()) {
+            return $response;
+        }
+
         foreach ($cookies as $name => $value) {
             $response->headers->setCookie(LocaleCookie::make($name, $value));
         }

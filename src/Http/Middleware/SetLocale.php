@@ -7,6 +7,7 @@ namespace Foodineers\Locale\Http\Middleware;
 use Closure;
 use Foodineers\Locale\LocaleCookie;
 use Foodineers\Locale\LocaleException;
+use Foodineers\Locale\LocaleResolver;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,8 +20,7 @@ final class SetLocale
         $write = false;
 
         if ($forced !== '') {
-            /** @var list<string> $languages */
-            $languages = config('locale.languages', []);
+            $languages = LocaleResolver::languages();
 
             throw_unless(preg_match('/^[a-z]{2}$/', $forced) === 1 && ($languages === [] || in_array($forced, $languages, true)), LocaleException::class, '"' . $forced . '" is not an allowed language.');
 
@@ -30,12 +30,11 @@ final class SetLocale
 
         $lang = LocaleCookie::value($request, 'lang');
 
-        /** @var list<string> $countries */
-        $countries = config('locale.countries', []);
+        $countries = LocaleResolver::countries();
         $country = count($countries) === 1 ? $countries[0] : LocaleCookie::value($request, 'country');
 
-        if ($lang !== '') {
-            app()->setLocale(mb_strlen($country) === 2 ? $lang . '_' . mb_strtoupper($country) : $lang);
+        if (preg_match('/^[a-z]{2}$/', $lang) === 1) {
+            app()->setLocale(preg_match('/^[a-z]{2}$/', $country) === 1 ? $lang . '_' . mb_strtoupper($country) : $lang);
         }
 
         $response = $next($request);

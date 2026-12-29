@@ -13,8 +13,7 @@ final class LocaleRedirector
 {
     public function __invoke(Request $request): RedirectResponse
     {
-        /** @var list<string> $countries */
-        $countries = config('locale.countries', []);
+        $countries = LocaleResolver::countries();
 
         $lang = LocaleResolver::language($request);
         $country = LocaleResolver::country($request);

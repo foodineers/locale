@@ -7,27 +7,37 @@ use Foodineers\Global\Currency;
 use Foodineers\Global\Language;
 use Foodineers\Locale\LocaleManager;
 
-function country(): ?Country
-{
-    return resolve(LocaleManager::class)->country();
+if (! function_exists('country')) {
+    function country(): ?Country
+    {
+        return resolve(LocaleManager::class)->country();
+    }
 }
 
-function language(): ?Language
-{
-    return resolve(LocaleManager::class)->language();
+if (! function_exists('language')) {
+    function language(): ?Language
+    {
+        return resolve(LocaleManager::class)->language();
+    }
 }
 
-function lang(): ?Language
-{
-    return resolve(LocaleManager::class)->lang();
+if (! function_exists('lang')) {
+    function lang(): ?Language
+    {
+        return resolve(LocaleManager::class)->lang();
+    }
 }
 
-function currency(): ?Currency
-{
-    return resolve(LocaleManager::class)->currency();
+if (! function_exists('currency')) {
+    function currency(): ?Currency
+    {
+        return resolve(LocaleManager::class)->currency();
+    }
 }
 
-function locale(): string
-{
-    return resolve(LocaleManager::class)->locale();
+if (! function_exists('locale')) {
+    function locale(): string
+    {
+        return resolve(LocaleManager::class)->locale();
+    }
 }

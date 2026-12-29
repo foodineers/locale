@@ -105,3 +105,20 @@ it('does not derive locale from the country cookie', function () {
         ->assertOk()
         ->assertContent('fr:CH');
 });
+
+it('does not redeclare helpers', function () {
+    require __DIR__ . '/../src/helpers.php';
+
+    expect(function_exists('locale'))->toBeTrue();
+});
+
+it('reads country from an uppercase config list', function () {
+    config(['locale.countries' => ['CH', 'IT'], 'locale.languages' => ['en']]);
+
+    Route::get('/upper', fn (): string => country()?->code ?? 'none');
+
+    $this->withUnencryptedCookies(['country' => 'ch'])
+        ->get('/upper')
+        ->assertOk()
+        ->assertContent('CH');
+});
