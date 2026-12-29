@@ -9,6 +9,7 @@ it('renders the country select', function () {
 
     expect($html)
         ->toContain('name="country"')
-        ->toContain('value="IT"')
+        ->toContain('value="it"')
+        ->toContain('data-code="it"')
         ->toContain('Italy');
 });

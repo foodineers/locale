@@ -28,14 +28,14 @@
             <span class="country__name">{{ $current->name ?? 'Country' }}</span>
         </span>
     </button>
-    <input type="hidden" name="{{ $name }}" value="{{ $current->code ?? '' }}">
+    <input type="hidden" name="{{ $name }}" value="{{ strtolower((string) ($current->code ?? '')) }}">
     <ul id="{{ $listId }}" class="country__list" role="listbox" hidden>
         @foreach ($countries as $country)
             <li
                 id="{{ $listId }}-{{ $country->code }}"
                 class="country__option"
                 role="option"
-                data-code="{{ $country->code }}"
+                data-code="{{ strtolower((string) $country->code) }}"
                 data-name="{{ $country->name }}"
                 @if ((string) $country->code === (string) ($current->code ?? '')) aria-selected="true" @else aria-selected="false" @endif
             >
