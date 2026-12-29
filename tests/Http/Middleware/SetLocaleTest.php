@@ -6,7 +6,7 @@ use Foodineers\Locale\LocaleException;
 use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
-    Route::middleware(['locale.url', 'locale.request', 'locale'])->get('/{prefix}/page', fn () => app()->getLocale());
+    Route::middleware(['locale.url', 'locale'])->get('/{prefix}/page', fn () => app()->getLocale());
 });
 
 it('sets locale from allowed cookies or the url prefix', function (array $config, string $appLocale, string $url, int $status, string $locale, array $requestCookies, array $responseCookies) {
@@ -158,7 +158,7 @@ it('throws when a country prefix is used and one country is configured', functio
 ])->throws(LocaleException::class);
 
 it('exposes the single configured country through country()', function () {
-    Route::middleware(['locale.url', 'locale.request', 'locale'])
+    Route::middleware(['locale.url', 'locale'])
         ->get('/{prefix}/where', fn (): string => app()->getLocale() . '-' . (country()?->code ?? ''));
 
     config(['locale.countries' => ['ch'], 'locale.languages' => ['de', 'it']]);
@@ -268,7 +268,7 @@ it('does not rewrite cookies that already match the url', function () {
 });
 
 it('does not write cookies when the response fails', function () {
-    Route::middleware(['locale.url', 'locale.request', 'locale'])->get('/{prefix}/fail', fn () => response('no', 404));
+    Route::middleware(['locale.url', 'locale'])->get('/{prefix}/fail', fn () => response('no', 404));
 
     config(['locale.countries' => ['ch', 'de'], 'locale.languages' => ['fr']]);
 
@@ -302,7 +302,7 @@ it('drops the country when a lang-only url follows a country url', function () {
 });
 
 it('does not drift the country from french france to english', function () {
-    Route::middleware(['locale.url', 'locale.request', 'locale'])
+    Route::middleware(['locale.url', 'locale'])
         ->get('/{prefix}/where', fn (): string => app()->getLocale() . '-' . (country()?->code ?? ''));
 
     config(['locale.countries' => ['fr', 'it'], 'locale.languages' => ['fr', 'en']]);
@@ -334,13 +334,15 @@ it('fills a missing lang from the request', function () {
 });
 
 it('fills a missing country from the request', function () {
-    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['fr']]);
+    Route::middleware(['locale.request', 'locale'])->get('/open-country', fn () => app()->getLocale());
 
-    $this->withHeaders(['CF-IPCountry' => 'IT'])
-        ->get('/fr/page')
+    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['fr', 'en']]);
+
+    $this->withUnencryptedCookies(['lang' => 'fr'])
+        ->withHeaders(['CF-IPCountry' => 'IT'])
+        ->get('/open-country')
         ->assertOk()
         ->assertContent('fr_IT')
-        ->assertPlainCookie('lang', 'fr')
         ->assertPlainCookie('country', 'it');
 });
 
@@ -366,4 +368,46 @@ it('appends a country to a forced language only when one is set', function () {
     config(['locale.countries' => ['ch', 'de']]);
 
     $this->withUnencryptedCookies(['country' => 'de'])->get('/bare-it')->assertOk()->assertContent('it_DE');
+});
+
+it('reads the locale query before cookies and headers', function () {
+    Route::middleware(['locale.request', 'locale'])->get('/open-locale', fn () => app()->getLocale());
+
+    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['fr', 'en']]);
+
+    $this->withUnencryptedCookies(['lang' => 'en', 'country' => 'it'])
+        ->withHeaders(['Accept-Language' => 'en', 'CF-IPCountry' => 'IT'])
+        ->get('/open-locale?locale=fr_CH')
+        ->assertOk()
+        ->assertContent('fr_CH')
+        ->assertPlainCookie('lang', 'fr')
+        ->assertPlainCookie('country', 'ch');
+});
+
+it('ignores a locale query that is not allowed', function () {
+    Route::middleware(['locale.request', 'locale'])->get('/open-locale', fn () => app()->getLocale());
+
+    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['fr', 'en']]);
+
+    $this->withUnencryptedCookies(['lang' => 'en', 'country' => 'it'])
+        ->get('/open-locale?locale=zz_ZZ')
+        ->assertOk()
+        ->assertContent('en_IT')
+        ->assertCookieMissing('lang')
+        ->assertCookieMissing('country');
+});
+
+it('keeps the url prefix when the locale query differs', function () {
+    Route::middleware(['locale.url', 'locale'])
+        ->prefix('{locale}')
+        ->where(['locale' => '[a-z]{2}(-[a-z]{2})?'])
+        ->get('/where', fn (): string => app()->getLocale() . '-' . (country()?->code ?? ''));
+
+    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['fr', 'en']]);
+
+    $this->get('/fr-ch/where?locale=en_IT')
+        ->assertOk()
+        ->assertContent('fr_CH-CH')
+        ->assertPlainCookie('lang', 'fr')
+        ->assertPlainCookie('country', 'ch');
 });

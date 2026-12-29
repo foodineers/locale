@@ -18,21 +18,16 @@ final class SetLocaleFromRequest
         /** @var array<string, string> $cookies */
         $cookies = [];
 
-        $segment = mb_strtolower(explode('/', $request->path())[0]);
-        $parts = explode('-', $segment, 2);
-        $storedLang = LocaleCookie::value($request, 'lang');
-        $storedCountry = LocaleCookie::value($request, 'country');
         $lang = LocaleResolver::language($request);
 
-        if ($storedLang !== $lang && (mb_strlen($parts[0]) !== 2 || $storedLang !== $parts[0])) {
+        if (LocaleCookie::value($request, 'lang') !== $lang) {
             $request->cookies->set('lang', $lang);
             $cookies['lang'] = $lang;
         }
 
         $country = LocaleResolver::country($request);
-        $urlCountry = $parts[1] ?? '';
 
-        if (is_string($country) && $storedCountry !== $country && (mb_strlen($urlCountry) !== 2 || $storedCountry !== $urlCountry)) {
+        if (is_string($country) && LocaleCookie::value($request, 'country') !== $country) {
             $request->cookies->set('country', $country);
             $cookies['country'] = $country;
         }

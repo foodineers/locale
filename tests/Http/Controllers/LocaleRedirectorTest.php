@@ -136,3 +136,13 @@ it('redirects using country then language', function (array $config, string $loc
         ['lang' => 'it'],
     ],
 ]);
+
+it('redirects from the locale query before cookies', function () {
+    config(['locale.countries' => ['ch', 'it'], 'locale.languages' => ['fr', 'en']]);
+
+    $this->withUnencryptedCookies(['lang' => 'en', 'country' => 'it'])
+        ->get('/test?locale=fr_CH')
+        ->assertRedirect('/fr-ch/test?locale=fr_CH')
+        ->assertPlainCookie('lang', 'fr')
+        ->assertPlainCookie('country', 'ch');
+});

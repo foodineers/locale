@@ -45,6 +45,11 @@ final class GetLocaleFromUrl
             $cookies['country'] = $country;
         }
 
+        if ($fixedCountry && $storedCountry !== $countries[0]) {
+            $request->cookies->set('country', $countries[0]);
+            $cookies['country'] = $countries[0];
+        }
+
         if ($dropCountry) {
             $request->cookies->remove('country');
         }

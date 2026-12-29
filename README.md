@@ -1,6 +1,6 @@
 # Locale
 
-Laravel package for multicountry, multilanguage sites. URLs look like `/en-it/about` or `/en/about`. `locale.url` reads that prefix, `locale.request` fills a missing cookie from the request, and `locale` sets the app locale. `LocaleRedirector` sends unprefixed requests to one.
+Laravel package for multicountry, multilanguage sites. URLs look like `/en-it/about` or `/en/about`. `locale.url` reads that prefix, `locale` sets the app locale, and `locale.request` fills cookies on unprefixed paths such as `/start` from `?locale=de_DE`, then the cookie, then Cloudflare and the browser. `LocaleRedirector` sends other unprefixed requests to a prefix.
 
 ## Installation
 
@@ -26,12 +26,16 @@ Register prefixed routes before the redirector. The redirector appends `/{lang}`
 use Foodineers\Locale\Http\Controllers\LocaleRedirector;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['locale.url', 'locale.request', 'locale'])
+Route::middleware(['locale.url', 'locale'])
     ->prefix('{locale}')
     ->where(['locale' => '[a-z]{2}(-[a-z]{2})?'])
     ->group(function () {
         Route::get('/about', AboutController::class);
     });
+
+Route::middleware(['locale.request', 'locale'])->group(function () {
+    Route::get('/start', StartController::class);
+});
 
 Route::get('/{path?}', LocaleRedirector::class)
     ->where('path', '^(?![a-z]{2}(-[a-z]{2})?(/|$)).*');
@@ -42,7 +46,7 @@ Route::get('/{path?}', LocaleRedirector::class)
 One country can keep its main language unprefixed. Other languages stay on `locale.url`. Leave the main language out of the prefix pattern, and do not register `LocaleRedirector` for those paths. `locale:it` forces Italian and writes the `lang` cookie. One configured country, or a `country` cookie, is appended (`it_IT`, `it_DE`). Otherwise the locale is `it`. Do not add `locale.url` or `locale.request` on that group.
 
 ```php
-Route::middleware(['locale.url', 'locale.request', 'locale'])
+Route::middleware(['locale.url', 'locale'])
     ->prefix('{locale}')
     ->where(['locale' => 'en|de'])
     ->group(function () {

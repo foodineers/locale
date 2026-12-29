@@ -17,8 +17,14 @@ final class LocaleResolver
             return $languages[0];
         }
 
+        $query = self::queryLocale($request)[0];
+
         if ($languages === []) {
-            return explode('_', app()->getLocale())[0];
+            return preg_match('/^[a-z]{2}$/', $query) === 1 ? $query : explode('_', app()->getLocale())[0];
+        }
+
+        if (in_array($query, $languages, true)) {
+            return $query;
         }
 
         $cookie = $request->cookie('lang');
@@ -40,7 +46,7 @@ final class LocaleResolver
             return null;
         }
 
-        foreach ([$request->cookie('country'), $request->header('CF-IPCountry')] as $raw) {
+        foreach ([self::queryLocale($request)[1], $request->cookie('country'), $request->header('CF-IPCountry')] as $raw) {
             $code = is_string($raw) ? mb_strtolower($raw) : '';
             if (in_array($code, $countries, true)) {
                 return $code;
@@ -72,5 +78,20 @@ final class LocaleResolver
         $code = is_string($cookie) ? mb_strtoupper($cookie) : '';
 
         return in_array($code, $currencies, true) ? $code : $currencies[0];
+    }
+
+    /** Query `locale` is `de_DE`, same shape as `app()->getLocale()`. Route `{locale}` is not read. */
+    /** @return array{0: string, 1: string} */
+    private static function queryLocale(Request $request): array
+    {
+        $raw = $request->query('locale');
+
+        if (! is_string($raw) || $raw === '') {
+            return ['', ''];
+        }
+
+        $parts = explode('_', mb_strtolower($raw), 2);
+
+        return [$parts[0], $parts[1] ?? ''];
     }
 }

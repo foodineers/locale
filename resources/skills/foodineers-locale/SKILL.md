@@ -17,19 +17,25 @@ There is no `Foodineers\Locale` class and no migrations. Publish only `locale-co
 ## Wire-up
 
 1. Set `config/locale.php`. `countries` is ISO 3166-1 alpha-2. One country is always used. `languages` is the allow-list; the first entry is the fallback.
-2. Put `locale.url`, `locale.request`, and `locale` on routes whose first segment is that prefix, in that order. The aliases are already registered.
+2. Put `locale.url` and `locale` on routes whose first segment is that prefix, in that order. The aliases are already registered. Do not put `locale.request` on those routes.
 3. Point unprefixed routes at `Foodineers\Locale\Http\Controllers\LocaleRedirector`. Register those routes after the prefixed ones.
+4. Paths that stay unprefixed, such as `/start` or `/open`, use `locale.request` and `locale`. `locale.request` does not read the URL.
 
 ```php
 use Foodineers\Locale\Http\Controllers\LocaleRedirector;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['locale.url', 'locale.request', 'locale'])
+Route::middleware(['locale.url', 'locale'])
     ->prefix('{locale}')
     ->where(['locale' => '[a-z]{2}(-[a-z]{2})?'])
     ->group(function () {
         Route::get('/about', AboutController::class);
     });
+
+Route::middleware(['locale.request', 'locale'])->group(function () {
+    Route::get('/start', StartController::class);
+    Route::get('/open', OpenController::class);
+});
 
 Route::get('/{path?}', LocaleRedirector::class)
     ->where('path', '^(?![a-z]{2}(-[a-z]{2})?(/|$)).*');
@@ -44,7 +50,7 @@ The `where` keeps `/en-it/about` off the redirector. Without it the redirector n
 One country, one language with no prefix (`/about` is Italian), other languages on `/{lang}` (`/en/about`). Do not register `LocaleRedirector` for those paths. Leave the main language out of the prefix pattern. Put only `locale:it` on the unprefixed routes. `it` must be in `locale.languages`, or any two-letter code when that list is empty. Do not add `locale.url` or `locale.request` there. `locale.request` would queue a second `lang` cookie.
 
 ```php
-Route::middleware(['locale.url', 'locale.request', 'locale'])
+Route::middleware(['locale.url', 'locale'])
     ->prefix('{locale}')
     ->where(['locale' => 'en|de'])
     ->group(function () {
@@ -58,7 +64,7 @@ Route::middleware('locale:it')->group(function () {
 
 ## Switching on unprefixed routes
 
-Routes with no prefix (`locale.request` and `locale`, not `locale.url`) read only the cookies. To let the user change them, the package registers `POST /_locale` (route name `locale.switch`, `web` middleware, so CSRF applies). Do not register it again and do not put it under the `{locale}` group.
+Routes with no prefix (`locale.request` and `locale`, not `locale.url`) use this order: query `locale` (`de_DE`), then the cookies, then `CF-IPCountry` and `Accept-Language`. To let the user change them, the package registers `POST /_locale` (route name `locale.switch`, `web` middleware, so CSRF applies). Do not register it again and do not put it under the `{locale}` group.
 
 Fields, both optional. It lowercases them, writes the cookies and redirects `back()`:
 
@@ -71,17 +77,18 @@ On a prefixed page (`/en-it/about`) this has no effect: `GetLocaleFromUrl` rewri
 
 ## Resolution
 
-Prefixed routes run three middlewares, in order. Do not put them on the redirector route.
+Prefixed routes run two middlewares, in order. Do not put them on the redirector route. Do not put `locale.request` on a prefixed route.
 
 | Middleware | Alias |
 | --- | --- |
 | `GetLocaleFromUrl` | `locale.url` |
-| `SetLocaleFromRequest` | `locale.request` |
 | `SetLocale` | `locale` |
 
-`GetLocaleFromUrl` reads `{lang}` or `{lang}-{country}` and does not check the configured lists. Any other first segment throws `LocaleException`. With exactly one configured country, a `{lang}-{country}` prefix throws `LocaleException` and does not redirect. Otherwise it updates the request cookies from the prefix. On a successful response it writes each cookie that changed. A `{lang}-{country}` prefix writes both cookies when either was missing. A prefix with no country updates `lang` and, unless one country is configured, clears a stored `country`, so a language-only URL does not keep the previous country. A failed response writes nothing.
+Unprefixed paths such as `/start` run `locale.request` then `locale`.
 
-`SetLocaleFromRequest` uses the same choice as `LocaleRedirector`. It writes a cookie only when that choice differs from the cookie already on the request, and it does not replace a cookie that already matches the URL prefix. It writes `country` whenever one was chosen, so a single configured country is always stored. That is what fills a missing cookie from `CF-IPCountry` or `Accept-Language`.
+`GetLocaleFromUrl` reads `{lang}` or `{lang}-{country}` and does not check the configured lists. Any other first segment throws `LocaleException`. With exactly one configured country, a `{lang}-{country}` prefix throws `LocaleException` and does not redirect. Otherwise it updates the request cookies from the prefix. On a successful response it writes each cookie that changed. A `{lang}-{country}` prefix writes both cookies when either was missing. A prefix with no country updates `lang` and, unless one country is configured, clears a stored `country`, so a language-only URL does not keep the previous country. One configured country is always written to the `country` cookie. A failed response writes nothing.
+
+`SetLocaleFromRequest` uses the same choice as `LocaleRedirector`. It does not read the URL. It reads `$request->query('locale')` first (`de_DE`, same shape as `app()->getLocale()`), then the cookies, then `CF-IPCountry` and `Accept-Language`. It writes a cookie only when that choice differs from the cookie already on the request. It writes `country` whenever one was chosen, so a single configured country is always stored.
 
 `SetLocale` reads the `lang` cookie and calls `app()->setLocale()`. An argument (`locale:it`) forces that language first. The code must be in `locale.languages`, or any two-letter code when that list is empty, otherwise `LocaleException`. It sets the request `lang` cookie, then resolves as usual. A successful response writes `lang` when it changed. A failed response writes nothing. With exactly one configured country it appends that country and ignores the `country` cookie. Otherwise it appends a two-letter `country` cookie and does not read config. It does not read the URL. Other middleware writes the cookies. The country is appended as `_{COUNTRY}` (`de` and `ch` become `de_CH`). No country means the language only. A missing `lang` cookie leaves the app locale unchanged.
 
@@ -89,15 +96,15 @@ Prefixed routes run three middlewares, in order. Do not put them on the redirect
 
 | | Country | Language |
 | --- | --- | --- |
-| One configured | Omit it from the prefix (`/de`, not `/de-ch`). Cookie and `CF-IPCountry` are ignored. | That one. Cookie and `Accept-Language` are ignored. |
-| Several | Cookie `country` if allowed, else `CF-IPCountry` if allowed, else omit it from the prefix. | Cookie `lang` if allowed, else `Accept-Language` via `getPreferredLanguage()`, else the first configured language. |
-| None | Omit it. | `app()->getLocale()` with the region stripped (`de_CH` → `de`). |
+| One configured | Omit it from the prefix (`/de`, not `/de-ch`). Query, cookie, and `CF-IPCountry` are ignored. | That one. Query, cookie, and `Accept-Language` are ignored. |
+| Several | Query `locale` country if allowed (`de_DE` → `de`), else cookie `country` if allowed, else `CF-IPCountry` if allowed, else omit it from the prefix. | Query `locale` language if allowed (`de_DE` → `de`), else cookie `lang` if allowed, else `Accept-Language` via `getPreferredLanguage()`, else the first configured language. |
+| None | Omit it. | Query `locale` language when it is two letters, else `app()->getLocale()` with the region stripped (`de_CH` → `de`). |
 
 The redirector always queues a one-year `lang` cookie. It queues `country` whenever one was chosen, including a single configured country that is left out of the prefix.
 
 Cookies `lang` and `country` last one year and copy `session.path`, `session.domain`, `session.secure`, `session.http_only`, `session.same_site`, and `session.partitioned`. Read them with `$request->cookie()`, not `$_COOKIE`.
 
-`LocaleManager` (`country()`, `language()`, `lang()`, `currency()`, `locale()`). Country and currency read the same cookies and config. `language()` and `lang()` are the language subtag of the current app locale, which `SetLocale` wrote from the `lang` cookie.
+`LocaleManager` (`country()`, `language()`, `lang()`, `currency()`, `locale()`). Country reads an allowed `country` cookie first, then the same choice as the redirector. Currency reads the same cookies and config. `language()` and `lang()` are the language subtag of the current app locale, which `SetLocale` wrote from the `lang` cookie.
 
 `country()` returns `Foodineers\Global\Country` or null. `language()` and `lang()` return `Foodineers\Global\Language` or null (`de_CH` is `de`). `currency()` returns `Foodineers\Global\Currency` or null: the `currency` cookie when it is in `locale.currencies`, otherwise the first configured currency, otherwise null. A country's tender currency is not used. `locale()` returns `app()->getLocale()`. Helpers of the same names call the manager. No authenticated-user override.
 

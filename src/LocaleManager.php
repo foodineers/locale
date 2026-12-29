@@ -12,7 +12,12 @@ final class LocaleManager
 {
     public function country(): ?Country
     {
-        $code = LocaleResolver::country(request());
+        /** @var list<string> $countries */
+        $countries = config('locale.countries', []);
+        $cookie = LocaleCookie::value(request(), 'country');
+        $code = count($countries) !== 1 && in_array($cookie, $countries, true)
+            ? $cookie
+            : LocaleResolver::country(request());
 
         return $code === null ? null : Country::find($code);
     }
