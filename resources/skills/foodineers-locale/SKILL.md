@@ -12,7 +12,7 @@ description: >-
 
 Prefix is `{lang}` or `{lang}-{country}`, one hyphen, lowercase. `en-it` is English for Italy. `zh-hans` is not a valid prefix.
 
-There is no `Foodineers\Locale` class and no migrations. Publish only `locale-config`. `<x-locale::country-select>` is the country select (`name`, `value`). A click opens the list and a click sets the country. The hidden field is a lowercase country code. The list is `locale.countries`; an empty list shows every country.
+There is no `Foodineers\Locale` class and no migrations. Publish only `locale-config`. `<x-locale::country-select>` is the country select (`name`, `value`). A click opens the list, typing filters it, and a click sets the country and closes the list. The hidden field is a lowercase country code. The list is `locale.countries`; an empty list shows every country.
 
 ## Wire-up
 
@@ -104,7 +104,7 @@ The redirector always queues a one-year `lang` cookie. It queues `country` whene
 
 Cookies `lang` and `country` last one year and copy `session.path`, `session.domain`, `session.secure`, `session.http_only`, `session.same_site`, and `session.partitioned`. Read them with `$request->cookie()`, not `$_COOKIE`.
 
-`LocaleManager` (`country()`, `language()`, `lang()`, `currency()`, `locale()`). Country reads an allowed `country` cookie first, then the same choice as the redirector. Currency reads the same cookies and config. `language()` and `lang()` are the language subtag of the current app locale, which `SetLocale` wrote from the `lang` cookie.
+`LocaleManager` (`country()`, `language()`, `lang()`, `currency()`, `locale()`). Country reads an allowed `country` cookie first, then the same choice as the redirector. An empty `locale.countries` allows every country, so a two-letter `country` cookie is used. Currency reads the same cookies and config. `language()` and `lang()` are the language subtag of the current app locale, which `SetLocale` wrote from the `lang` cookie.
 
 `country()` returns `Foodineers\Global\Country` or null. `language()` and `lang()` return `Foodineers\Global\Language` or null (`de_CH` is `de`). `currency()` returns `Foodineers\Global\Currency` or null: the `currency` cookie when it is in `locale.currencies`, otherwise the first configured currency, otherwise null. A country's tender currency is not used. `locale()` returns `app()->getLocale()`. Helpers of the same names call the manager. No authenticated-user override.
 

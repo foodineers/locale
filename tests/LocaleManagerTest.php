@@ -122,3 +122,22 @@ it('reads country from an uppercase config list', function () {
         ->assertOk()
         ->assertContent('CH');
 });
+
+it('reads the country cookie when no countries are configured', function () {
+    config(['locale.countries' => [], 'locale.languages' => ['en']]);
+
+    Route::get('/any', fn (): string => country()?->code ?? 'none');
+
+    $this->withUnencryptedCookies(['country' => 'ch'])
+        ->get('/any')
+        ->assertOk()
+        ->assertContent('CH');
+});
+
+it('returns null country when none are configured and there is no cookie', function () {
+    config(['locale.countries' => [], 'locale.languages' => ['en']]);
+
+    Route::get('/any-none', fn (): string => country()?->code ?? 'none');
+
+    $this->get('/any-none')->assertOk()->assertContent('none');
+});

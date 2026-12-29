@@ -14,7 +14,10 @@ final class LocaleManager
     {
         $countries = LocaleResolver::countries();
         $cookie = LocaleCookie::value(request(), 'country');
-        $code = count($countries) !== 1 && in_array($cookie, $countries, true)
+        $cookieAllowed = $countries === []
+            ? preg_match('/^[a-z]{2}$/', $cookie) === 1
+            : in_array($cookie, $countries, true);
+        $code = count($countries) !== 1 && $cookieAllowed
             ? $cookie
             : LocaleResolver::country(request());
 
