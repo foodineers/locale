@@ -83,8 +83,9 @@ See [CHANGELOG](CHANGELOG.md).
 
 ## Audits
 
-This package was reviewed with the skill below.
+This package was reviewed with the skills below.
 
 | Skill | Version | Timestamp |
 | --- | --- | --- |
 | ponytail-audit | 5.4.0 | 2026-12-29 16:35 UTC+1 |
+| security-audit | 2.13.2 | 2026-12-29 16:34 UTC+1 |
