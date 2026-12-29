@@ -11,7 +11,7 @@ use Foodineers\Locale\LocaleResolver;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-final class GetLocaleFromUrl
+final class SetLocaleFromUrl
 {
     /** @param Closure(Request): Response $next */
     public function handle(Request $request, Closure $next): Response

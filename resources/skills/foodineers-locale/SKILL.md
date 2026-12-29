@@ -4,7 +4,7 @@ description: >-
   Wires foodineers/locale for /{lang} and /{lang}-{country} URLs: config
   locale.countries and locale.languages, the locale middleware, and
   LocaleRedirector. Use when adding or changing country or language prefixes,
-  lang or country cookies, SetLocale, GetLocaleFromUrl, SetLocaleFromRequest, LocaleRedirector, LocaleManager, CF-IPCountry,
+  lang or country cookies, SetLocale, SetLocaleFromUrl, SetLocaleFromRequest, LocaleRedirector, LocaleManager, CF-IPCountry,
   Accept-Language, or config/locale.php in an app that requires foodineers/locale.
 ---
 
@@ -73,7 +73,7 @@ Fields, both optional. It lowercases them, writes the cookies, and redirects to 
 
 An empty `locale.languages` accepts any two-letter code. Invalid input is a 422 and writes nothing.
 
-On a prefixed page (`/en-it/about`) this has no effect: `GetLocaleFromUrl` rewrites the cookies from the prefix. Use prefix links there.
+On a prefixed page (`/en-it/about`) this has no effect: `SetLocaleFromUrl` rewrites the cookies from the prefix. Use prefix links there.
 
 ## Resolution
 
@@ -81,12 +81,12 @@ Prefixed routes run two middlewares, in order. Do not put them on the redirector
 
 | Middleware | Alias |
 | --- | --- |
-| `GetLocaleFromUrl` | `locale.url` |
+| `SetLocaleFromUrl` | `locale.url` |
 | `SetLocale` | `locale` |
 
 Unprefixed paths such as `/start` run `locale.request` then `locale`.
 
-`GetLocaleFromUrl` reads `{lang}` or `{lang}-{country}` and does not check the configured lists. Any other first segment throws `LocaleException`. With exactly one configured country, a `{lang}-{country}` prefix throws `LocaleException` and does not redirect. Otherwise it updates the request cookies from the prefix. On a successful response it writes each cookie that changed. A `{lang}-{country}` prefix writes both cookies when either was missing. A prefix with no country updates `lang` and, unless one country is configured, clears a stored `country`, so a language-only URL does not keep the previous country. One configured country is always written to the `country` cookie. A failed response writes nothing.
+`SetLocaleFromUrl` reads `{lang}` or `{lang}-{country}` and does not check the configured lists. Any other first segment throws `LocaleException`. With exactly one configured country, a `{lang}-{country}` prefix throws `LocaleException` and does not redirect. Otherwise it updates the request cookies from the prefix. On a successful response it writes each cookie that changed. A `{lang}-{country}` prefix writes both cookies when either was missing. A prefix with no country updates `lang` and, unless one country is configured, clears a stored `country`, so a language-only URL does not keep the previous country. One configured country is always written to the `country` cookie. A failed response writes nothing.
 
 `SetLocaleFromRequest` uses the same choice as `LocaleRedirector`. It does not read the URL. It reads `$request->query('locale')` first (`de_DE`, same shape as `app()->getLocale()`), then the cookies, then `CF-IPCountry` and `Accept-Language`. It writes a cookie only when that choice differs from the cookie already on the request. It writes `country` whenever one was chosen, so a single configured country is always stored. A successful response writes each cookie that changed. A failed response writes nothing.
 
