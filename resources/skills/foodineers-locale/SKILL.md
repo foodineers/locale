@@ -12,7 +12,7 @@ description: >-
 
 Prefix is `{lang}` or `{lang}-{country}`, one hyphen, lowercase. `en-it` is English for Italy. `zh-hans` is not a valid prefix.
 
-There is no `Foodineers\Locale` class and no migrations. Publish only `locale-config`. `<x-locale::country-select>` is the country select (`name`, `value`). A click opens the list, typing filters it, and a click sets the country and closes the list. The hidden field is a lowercase country code. The list is `locale.countries`; an empty list shows every country.
+There is no `Foodineers\Locale` class and no migrations. Publish only `locale-config`. `<x-locale::country-select>` is the country select (`name`, `value`). A click opens the list, typing filters it, arrows move through the matches, and Enter or a click sets the country and closes the list. The hidden field is a lowercase country code. The list is `locale.countries`; an empty list shows every country.
 
 ## Wire-up
 

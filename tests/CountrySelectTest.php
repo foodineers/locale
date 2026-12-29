@@ -12,6 +12,7 @@ it('renders the country select', function () {
         ->toContain('value="it"')
         ->toContain('data-code="it"')
         ->toContain('Italy')
+        ->toContain('/ Italia')
         ->toContain('country__filter')
         ->not->toContain('data-code="fr"');
 });
@@ -24,6 +25,7 @@ it('lists only configured countries', function () {
     expect($html)
         ->toContain('data-code="it"')
         ->toContain('data-code="de"')
+        ->toContain('Deutschland')
         ->not->toContain('data-code="fr"');
 });
 
