@@ -12,7 +12,7 @@ description: >-
 
 Prefix is `{lang}` or `{lang}-{country}`, one hyphen, lowercase. `en-it` is English for Italy. `zh-hans` is not a valid prefix.
 
-There is no `Foodineers\Locale` class and no migrations. Publish only `locale-config`. `<x-locale::country-select>` is the country select (`name`, `value`). A click opens the list and a click sets the country. The hidden field is a lowercase country code.
+There is no `Foodineers\Locale` class and no migrations. Publish only `locale-config`. `<x-locale::country-select>` is the country select (`name`, `value`). A click opens the list and a click sets the country. The hidden field is a lowercase country code. The list is `locale.countries`; an empty list shows every country.
 
 ## Wire-up
 
@@ -69,9 +69,9 @@ Routes with no prefix (`locale.request` and `locale`, not `locale.url`) use this
 Fields, both optional. It lowercases them, writes the cookies, and redirects to the previous URL only when that URL is on the same host; otherwise it redirects to `/`:
 
 - `lang`: must be in `locale.languages`. Absent leaves the language alone. Empty is a 422.
-- `country`: must be in `locale.countries`. Absent leaves the country alone. Empty forgets the cookie. Ignored when one country is configured.
+- `country`: must be in `locale.countries`. Absent leaves the country alone. Empty forgets the cookie. Ignored when one country is configured. An empty `locale.countries` accepts every country.
 
-An empty config list accepts any two-letter code. Invalid input is a 422 and writes nothing.
+An empty `locale.languages` accepts any two-letter code. Invalid input is a 422 and writes nothing.
 
 On a prefixed page (`/en-it/about`) this has no effect: `GetLocaleFromUrl` rewrites the cookies from the prefix. Use prefix links there.
 

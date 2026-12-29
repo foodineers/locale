@@ -44,6 +44,15 @@ it('accepts any two-letter code when the lists are empty', function () {
     $this->post('/_locale', ['lang' => 'french'])->assertSessionHasErrors('lang');
 });
 
+it('accepts any country when none are configured', function () {
+    config(['locale.countries' => []]);
+
+    $this->post('/_locale', ['country' => 'fr'])
+        ->assertCookie('country', 'fr');
+
+    $this->post('/_locale', ['country' => 'zz'])->assertSessionHasErrors('country')->assertCookieMissing('country');
+});
+
 it('ignores country when one is configured', function () {
     config(['locale.countries' => ['it']]);
 

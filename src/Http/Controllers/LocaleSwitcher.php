@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Foodineers\Locale\Http\Controllers;
 
+use Foodineers\Global\Country;
 use Foodineers\Locale\LocaleCookie;
 use Foodineers\Locale\LocaleResolver;
 use Illuminate\Http\RedirectResponse;
@@ -52,13 +53,19 @@ final class LocaleSwitcher
         return '/';
     }
 
-    /** @return list<mixed> empty config list accepts any two-letter code */
+    /** @return list<mixed> empty languages accept any two-letter code; empty countries accept every country */
     private static function rule(string $key): array
     {
         $list = $key === 'languages'
             ? LocaleResolver::languages()
             : LocaleResolver::countries();
 
-        return $list === [] ? ['regex:/^[a-z]{2}$/'] : [Rule::in($list)];
+        if ($list !== []) {
+            return [Rule::in($list)];
+        }
+
+        return $key === 'countries'
+            ? [Rule::in(array_map(strtolower(...), Country::all()->keys()->all()))]
+            : ['regex:/^[a-z]{2}$/'];
     }
 }

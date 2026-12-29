@@ -5,9 +5,18 @@
 
 @php
     use Foodineers\Global\Country;
+    use Foodineers\Locale\LocaleResolver;
 
-    $countries = Country::all()->sortBy(fn (Country $country): string => $country->name);
+    $allowed = LocaleResolver::countries();
+    $countries = Country::all()
+        ->when($allowed !== [], fn ($all) => $all->filter(
+            fn (Country $country): bool => in_array(strtolower((string) $country->code), $allowed, true),
+        ))
+        ->sortBy(fn (Country $country): string => $country->name);
     $current = Country::find((string) $value);
+    if ($current !== null && $allowed !== [] && ! in_array(strtolower((string) $current->code), $allowed, true)) {
+        $current = null;
+    }
     $listId = 'country-'.uniqid();
 @endphp
 
